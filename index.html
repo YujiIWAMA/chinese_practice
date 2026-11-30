@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中国語音読マスター | 語順で理解する30フレーズ</title>
+  <title>中国語マスター 500 & 基本文法 | 前から理解する音読学習アプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,8 @@
     .chinese-text {
       font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes pulse-ring {
       0% { transform: scale(0.95); opacity: 0.8; }
       70% { transform: scale(1.15); opacity: 0; }
@@ -58,1065 +60,1943 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Toast Notification (replaces alert) -->
+  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
     <div id="toast-message" class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap"></div>
   </div>
 
-  <!-- Top Header -->
+  <!-- Sticky Header & Navigation -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-vermilion-600 text-white flex items-center justify-center font-chinese font-bold text-lg shadow-sm">
           汉
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-ink leading-tight">中国語音読マスター</h1>
-          <p class="text-xs text-stone-500">前から意味を取る語順チャンク × 音読トレーニング</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-ink leading-tight">中国語マスター 500 & 基本文法</h1>
+          <p class="text-[11px] sm:text-xs text-stone-500">前から語順で理解 × 音読トレーニング</p>
         </div>
       </div>
 
-      <!-- Progress Pill -->
-      <div class="flex items-center gap-3">
+      <!-- Global Progress & Study Toggles -->
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
         <div class="bg-stone-100 px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium text-stone-700">
-          <span>音読達成:</span>
-          <span id="progress-text" class="font-bold text-vermilion-600">0 / 30</span>
-          <div class="w-16 h-2 bg-stone-200 rounded-full overflow-hidden">
-            <div id="progress-bar" class="h-full bg-vermilion-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Control Toolbar -->
-    <div class="bg-stone-50 border-t border-stone-200/80">
-      <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <!-- Category Filters -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar" id="category-filters">
-          <button data-cat="all" class="cat-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-ink text-white transition">すべて (30)</button>
-          <button data-cat="greeting" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition">挨拶・自己紹介</button>
-          <button data-cat="china" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition">中国・学習質問</button>
-          <button data-cat="daily" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition">日常・質問表現</button>
-          <button data-cat="travel" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition">旅行・食事・依頼</button>
-          <button data-cat="unmastered" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition">未習得のみ</button>
+          <span>単語:</span>
+          <span id="word-progress-badge" class="font-bold text-vermilion-600">0/500</span>
+          <span class="text-stone-300">|</span>
+          <span>フレーズ:</span>
+          <span id="phrase-progress-badge" class="font-bold text-emerald-600">0/30</span>
         </div>
 
-        <!-- View Toggles -->
-        <div class="flex items-center gap-2 ml-auto">
-          <button id="toggle-pinyin-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 flex items-center gap-1.5 transition" title="ピンインの表示/非表示を切り替え">
-            <span class="w-2 h-2 rounded-full bg-emerald-500" id="pinyin-dot"></span>
-            <span>ピンイン表示</span>
-          </button>
-          <button id="toggle-grammar-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 flex items-center gap-1.5 transition" title="文法解説の一括開閉">
-            <span>文法全開/閉</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
+        <button id="toggle-pinyin-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 flex items-center gap-1.5 transition cursor-pointer" title="ピンイン表示切替">
+          <span class="w-2 h-2 rounded-full bg-emerald-500" id="pinyin-dot"></span>
+          <span>ピンイン</span>
+        </button>
 
-  <!-- Continuous Shadowing / Read-Aloud Player Banner -->
-  <section class="max-w-4xl w-full mx-auto px-4 pt-4">
-    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-vermilion-50 text-vermilion-600 flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-        </div>
-        <div>
-          <h2 class="text-sm font-bold text-ink flex items-center gap-2">
-            連続音読・シャドーイングモード
-            <span id="auto-status-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-vermilion-100 text-vermilion-700">再生中</span>
-          </h2>
-          <p id="auto-status-text" class="text-xs text-stone-500 mt-0.5">表示中のフレーズを順番に読み上げます。ポーズの間に声に出して練習しましょう。</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-        <select id="auto-repeat-select" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 text-stone-700 font-medium focus:outline-none focus:border-vermilion-500">
-          <option value="1">各1回再生</option>
-          <option value="2" selected>各2回再生</option>
-          <option value="3">各3回再生</option>
-        </select>
-        <select id="auto-pause-select" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 text-stone-700 font-medium focus:outline-none focus:border-vermilion-500">
-          <option value="1500">間隔 1.5秒</option>
-          <option value="2500" selected>間隔 2.5秒</option>
-          <option value="4000">間隔 4.0秒</option>
-        </select>
-        <button id="auto-play-btn" class="px-4 py-2 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
-          <svg id="auto-play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-          <span id="auto-play-label">連続音読スタート</span>
+        <button id="toggle-chunks-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 flex items-center gap-1.5 transition cursor-pointer" title="直訳チャンク・解説表示切替">
+          <span class="w-2 h-2 rounded-full bg-emerald-500" id="chunks-dot"></span>
+          <span>直訳チャンク</span>
         </button>
       </div>
     </div>
-  </section>
 
-  <!-- Main Phrase Cards Container -->
-  <main class="max-w-4xl w-full mx-auto px-4 py-5 flex-1">
-    <div id="phrases-container" class="space-y-4">
-      <!-- Cards rendered by JS -->
+    <!-- 3 Main Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 border-t border-stone-100">
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar" aria-label="メインタブ">
+        <button data-tab="phrases" class="main-tab-btn active px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-vermilion-600 text-vermilion-600 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+          <span>💬 基本フレーズ30</span>
+        </button>
+        <button data-tab="grammar" class="main-tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-ink whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+          <span>📐 基本文法ガイド (16)</span>
+        </button>
+        <button data-tab="vocab" class="main-tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-ink whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
+          <span>📚 基本単語500</span>
+        </button>
+      </nav>
     </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 30 ESSENTIAL PHRASES                                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-phrases" class="tab-panel space-y-4">
+      <!-- Continuous Read-Aloud Banner -->
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-vermilion-50 text-vermilion-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-ink flex items-center gap-2">
+              フレーズ連続音読・シャドーイング
+              <span id="phrase-auto-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-vermilion-100 text-vermilion-700">再生中</span>
+            </h2>
+            <p id="phrase-auto-status" class="text-xs text-stone-500 mt-0.5">表示中のフレーズを順番に読み上げます。ポーズの間に声に出して練習しましょう。</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+          <select id="phrase-repeat-select" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 text-stone-700 font-medium">
+            <option value="1">各1回</option>
+            <option value="2" selected>各2回</option>
+            <option value="3">各3回</option>
+          </select>
+          <select id="phrase-pause-select" class="text-xs bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 text-stone-700 font-medium">
+            <option value="1500">間隔 1.5秒</option>
+            <option value="2500" selected>間隔 2.5秒</option>
+            <option value="4000">間隔 4.0秒</option>
+          </select>
+          <button id="phrase-auto-btn" class="px-4 py-2 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+            <span id="phrase-auto-label">▶ 連続音読スタート</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Phrase Category Filters -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="phrase-category-filters">
+        <button data-cat="all" class="phrase-cat-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-ink text-white transition cursor-pointer">すべて (30)</button>
+        <button data-cat="greeting" class="phrase-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">挨拶・自己紹介</button>
+        <button data-cat="china" class="phrase-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">中国・学習質問</button>
+        <button data-cat="daily" class="phrase-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">日常・質問表現</button>
+        <button data-cat="travel" class="phrase-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">旅行・食事・依頼</button>
+        <button data-cat="unmastered" class="phrase-cat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">未習得のみ</button>
+      </div>
+
+      <div id="phrases-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CORE GRAMMAR GUIDE (16 ESSENTIAL RULES)                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-grammar" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-base sm:text-lg font-bold text-ink">中国語の基本文法 16ステップ</h2>
+        <p class="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+          中国語は<strong>「語順（並べる順番）」がすべて</strong>の言語です。英語のような動詞の活用（過去形・三単現など）はありません。ステップ1から順に音読しながら「前から意味を取る感覚」を身につけましょう。
+        </p>
+        <div class="flex flex-wrap gap-1.5 mt-3" id="grammar-level-filters">
+          <button data-level="all" class="gram-lvl-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-ink text-white cursor-pointer">全ステップ (16)</button>
+          <button data-level="basic" class="gram-lvl-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Step 1-6: 基本語順と疑問文</button>
+          <button data-level="time" class="gram-lvl-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Step 7-11: 時制・助動詞・比較</button>
+          <button data-level="advanced" class="gram-lvl-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Step 12-16: 重要構文・補語</button>
+        </div>
+      </div>
+
+      <div id="grammar-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: 500 ESSENTIAL VOCABULARY                                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-vocab" class="tab-panel hidden space-y-4">
+      <!-- Vocab Mode Switcher & Continuous Audio Controls -->
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="vocab-mode-list-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-ink text-white transition cursor-pointer">
+              📋 単語一覧リスト
+            </button>
+            <button id="vocab-mode-card-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer">
+              🗂️ フラッシュカード暗記
+            </button>
+          </div>
+
+          <!-- Vocab Continuous Read-Aloud -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="vocab-auto-status" class="text-xs text-stone-500 hidden sm:inline">単語＋例文を連続音読</span>
+            <button id="vocab-auto-btn" class="px-3.5 py-2 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              <span id="vocab-auto-label">▶ 表示中の単語を連続音読</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-stone-100">
+          <div class="sm:col-span-5 relative">
+            <input id="vocab-search-input" type="text" placeholder="漢字・ピンイン・日本語で検索..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-vermilion-500" />
+            <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div class="sm:col-span-4">
+            <select id="vocab-category-select" class="w-full px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl font-medium text-stone-700 focus:outline-none focus:border-vermilion-500">
+              <option value="all">全カテゴリー (500語)</option>
+              <option value="代名詞・人">1. 代名詞・人・家族 (50語)</option>
+              <option value="動詞：基本動作">2. 動詞：基本動作 (60語)</option>
+              <option value="動詞：移動・思考">3. 動詞：移動・思考・感情 (60語)</option>
+              <option value="名詞：時間・数字">4. 名詞：時間・数字・曜日 (55語)</option>
+              <option value="名詞：場所・交通">5. 名詞：場所・自然・交通 (55語)</option>
+              <option value="名詞：食事・買い物">6. 名詞：食事・飲み物・買い物 (55語)</option>
+              <option value="名詞：生活・仕事">7. 名詞：生活・仕事・学校 (55語)</option>
+              <option value="形容詞・状態">8. 形容詞・感覚・状態 (55語)</option>
+              <option value="副詞・接続・前置">9. 副詞・接続詞・前置詞 (35語)</option>
+              <option value="量詞・疑問・挨拶">10. 量詞・疑問詞・挨拶 (20語)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="vocab-status-select" class="w-full px-3 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl font-medium text-stone-700 focus:outline-none focus:border-vermilion-500">
+              <option value="all">すべて表示</option>
+              <option value="unmastered">未習得のみ</option>
+              <option value="mastered">習得済みのみ</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard View (Hidden by default) -->
+      <div id="vocab-flashcard-panel" class="hidden">
+        <div class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-sm max-w-2xl mx-auto text-center space-y-5">
+          <div class="flex items-center justify-between text-xs text-stone-500">
+            <span id="fc-counter" class="font-bold text-ink">1 / 500</span>
+            <span id="fc-category" class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-medium">カテゴリー</span>
+            <button id="fc-toggle-meaning-btn" class="px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-50 font-medium text-stone-700 cursor-pointer">
+              答えを表示/隠す
+            </button>
+          </div>
+
+          <div class="py-6 px-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 cursor-pointer" id="fc-card-body">
+            <p id="fc-zh" class="chinese-text text-5xl sm:text-6xl font-bold text-ink tracking-wider">我</p>
+            <p id="fc-py" class="text-lg sm:text-xl font-semibold text-vermilion-600 mt-3">wǒ</p>
+            <div id="fc-answer-box" class="mt-5 pt-5 border-t border-stone-200 transition-all">
+              <p id="fc-jp" class="text-xl sm:text-2xl font-bold text-ink">私・僕</p>
+              <p id="fc-pos" class="text-xs text-stone-400 mt-1">代名詞</p>
+              <div class="mt-4 p-3 rounded-xl bg-white border border-stone-200/80 text-left">
+                <p id="fc-ex-zh" class="chinese-text text-base sm:text-lg font-bold text-ink">我是日本人。</p>
+                <p id="fc-ex-py" class="text-xs text-vermilion-600 mt-0.5">Wǒ shì Rìběnrén.</p>
+                <p id="fc-ex-jp" class="text-xs sm:text-sm text-stone-600 mt-1">私は日本人です。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flashcard Audio & Navigation -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="fc-prev-btn" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold cursor-pointer">← 前へ</button>
+            <button id="fc-speak-word-btn" class="px-4 py-2.5 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold shadow-xs cursor-pointer">🔊 単語音読</button>
+            <button id="fc-speak-ex-btn" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs cursor-pointer">🔊 例文音読</button>
+            <button id="fc-master-btn" class="px-4 py-2.5 rounded-xl border border-emerald-500 text-emerald-700 hover:bg-emerald-50 text-xs font-bold cursor-pointer">✓ 習得チェック</button>
+            <button id="fc-next-btn" class="px-4 py-2.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">次へ →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vocab List View -->
+      <div id="vocab-list-panel" class="space-y-3">
+        <div class="flex items-center justify-between text-xs text-stone-500 px-1">
+          <span id="vocab-result-count">500 語を表示中</span>
+          <span>※ 各単語の例文も音読再生できます</span>
+        </div>
+        <div id="vocab-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="vocab-pagination" class="flex items-center justify-center gap-2 pt-4"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Footer -->
   <footer class="border-t border-stone-200 bg-white py-6 mt-8">
-    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
-      <p>※ 音声読み上げにはブラウザ標準の中国語音声合成（zh-CN）を使用しています。</p>
-      <button id="reset-progress-btn" class="text-stone-400 hover:text-vermilion-600 underline transition">学習記録をリセット</button>
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>中国語マスター 500 & 基本文法 ｜ ブラウザ標準の中国語音声（zh-CN）で音読練習ができます。</p>
+      <button id="reset-all-btn" class="text-stone-400 hover:text-vermilion-600 underline transition cursor-pointer">すべての学習記録をリセット</button>
     </div>
   </footer>
 
   <script>
     // =========================================================================
-    // 1. 30 Phrases Dataset (◯◯ adapted to China / Chinese + Front-to-Back Chunks)
+    // 1. 30 ESSENTIAL PHRASES DATA
     // =========================================================================
     const PHRASES_DATA = [
+      { id: 1, category: "greeting", jp: "お名前は何ですか？", zh: "你叫什么名字？", pinyin: "Nǐ jiào shénme míngzi?", slotNote: null,
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "叫", py: "jiào", mean: "〜と呼ばれる" }, { zh: "什么", py: "shénme", mean: "何の" }, { zh: "名字？", py: "míngzi?", mean: "名前？" }],
+        grammar: "中国語は「主語＋動詞＋目的語」の語順です。疑問詞「什么（何）」は文頭に移動せず、<strong>答えが入る場所（名字の前）にそのまま置く</strong>のが鉄則です。" },
+      { id: 2, category: "greeting", jp: "出身地はどこですか？", zh: "你是哪里人？", pinyin: "Nǐ shì nǎlǐ rén?", slotNote: null,
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "是", py: "shì", mean: "〜である" }, { zh: "哪里", py: "nǎlǐ", mean: "どこの" }, { zh: "人？", py: "rén?", mean: "人？" }],
+        grammar: "「A 是 B」で「AはBです」を表します。「哪里（どこ）」＋「人（ひと）」で「どこの人＝出身」になります。答えるときは「我是日本人（私は日本人です）」と言います。" },
+      { id: 3, category: "greeting", jp: "どこに住んでいますか？", zh: "你住在哪里？", pinyin: "Nǐ zhù zài nǎlǐ?", slotNote: null,
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "住", py: "zhù", mean: "住んでいる" }, { zh: "在", py: "zài", mean: "〜に" }, { zh: "哪里？", py: "nǎlǐ?", mean: "どこ？" }],
+        grammar: "動詞「住（住む）」の後ろに前置詞「在（〜に）」＋場所を続けて「〜に住む」という塊を作ります。疑問詞「哪里」は文末の場所の位置にそのまま置きます。" },
+      { id: 4, category: "greeting", jp: "元気ですか？", zh: "你好吗？", pinyin: "Nǐ hǎo ma?", slotNote: null,
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "好", py: "hǎo", mean: "元気だ・良い" }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }],
+        grammar: "形容詞「好（良い・元気）」がそのまま述語になり、「是」は不要です。平叙文「你好」の文末に疑問助詞「吗」をつけるだけで疑問文が完成します。" },
+      { id: 5, category: "greeting", jp: "あなたはどうですか？", zh: "你呢？", pinyin: "Nǐ ne?", slotNote: null,
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "呢？", py: "ne?", mean: "〜はどう？" }],
+        grammar: "名詞や代名詞の後ろに「呢」をつけると、「〜はどうですか？」と相手に同じ質問を聞き返す表現になります。" },
+      { id: 6, category: "greeting", jp: "はじめまして", zh: "很高兴认识你", pinyin: "Hěn gāoxìng rènshi nǐ", slotNote: null,
+        chunks: [{ zh: "很", py: "Hěn", mean: "とても" }, { zh: "高兴", py: "gāoxìng", mean: "嬉しい" }, { zh: "认识", py: "rènshi", mean: "知り合う" }, { zh: "你", py: "nǐ", mean: "あなたと" }],
+        grammar: "直訳すると「（あなたと）知り合えてとても嬉しい」となり、「はじめまして」の定番挨拶です。形容詞（高兴）の前には調子を整えるために「很」を習慣的に置きます。" },
+      { id: 7, category: "daily", jp: "何をしていますか？", zh: "你在做什么？", pinyin: "Nǐ zài zuò shénme?", slotNote: null,
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "在", py: "zài", mean: "〜している最中" }, { zh: "做", py: "zuò", mean: "する" }, { zh: "什么？", py: "shénme?", mean: "何を？" }],
+        grammar: "動詞「做（する）」の直前に「在」を置くと「今まさに〜しているところ（現在進行形）」を表します。" },
+      { id: 8, category: "china", jp: "中国語を話しますか？", zh: "你会说中文吗？", pinyin: "Nǐ huì shuō Zhōngwén ma?", slotNote: "◯◯ ＝ 中国語（中文）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "会", py: "huì", mean: "〜できる" }, { zh: "说", py: "shuō", mean: "話す" }, { zh: "中文", py: "Zhōngwén", mean: "中国語を", isSlot: true }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }],
+        grammar: "助動詞「会」は、学習によって身につけた能力「〜できる」を表します。「会 ＋ 动词（说）＋ 目的语（中文）」と前から順に並びます。" },
+      { id: 9, category: "china", jp: "なぜ中国語を勉強していますか？", zh: "你为什么学习中文？", pinyin: "Nǐ wèishénme xuéxí Zhōngwén?", slotNote: "◯◯ ＝ 中国語（中文）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "为什么", py: "wèishénme", mean: "なぜ" }, { zh: "学习", py: "xuéxí", mean: "勉強する" }, { zh: "中文？", py: "Zhōngwén?", mean: "中国語を？", isSlot: true }],
+        grammar: "理由を尋ねる「为什么（なぜ）」は、<strong>主語（你）のすぐ後ろ、動詞（学习）の前</strong>に置くのが中国語の語順です。" },
+      { id: 10, category: "china", jp: "なぜなら中国が好きだからです", zh: "因为我喜欢中国", pinyin: "Yīnwèi wǒ xǐhuān Zhōngguó", slotNote: "◯◯ ＝ 中国が好き（我喜欢中国）",
+        chunks: [{ zh: "因为", py: "Yīnwèi", mean: "なぜなら" }, { zh: "我", py: "wǒ", mean: "私は" }, { zh: "喜欢", py: "xǐhuān", mean: "好きだ" }, { zh: "中国", py: "Zhōngguó", mean: "中国が", isSlot: true }],
+        grammar: "「为什么（なぜ？）」と聞かれたら、文頭に「因为（なぜなら〜）」を置いて、後ろに「主語＋動詞＋目的語」を続けます。" },
+      { id: 11, category: "china", jp: "どれくらい中国語を学んでいますか？", zh: "你学中文多久了？", pinyin: "Nǐ xué Zhōngwén duōjiǔ le?", slotNote: "◯◯ ＝ 中国語（中文）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "学", py: "xué", mean: "学ぶ" }, { zh: "中文", py: "Zhōngwén", mean: "中国語を", isSlot: true }, { zh: "多久", py: "duōjiǔ", mean: "どのくらいの期間" }, { zh: "了？", py: "le?", mean: "〜になった？" }],
+        grammar: "「動詞＋目的語」の後ろに期間を表す「多久（どのくらいの間）」を置き、文末に継続・変化の「了」をつけます。" },
+      { id: 12, category: "greeting", jp: "趣味は何ですか？", zh: "你的爱好是什么？", pinyin: "Nǐ de àihào shì shénme?", slotNote: null,
+        chunks: [{ zh: "你的", py: "Nǐ de", mean: "あなたの" }, { zh: "爱好", py: "àihào", mean: "趣味は" }, { zh: "是", py: "shì", mean: "〜である" }, { zh: "什么？", py: "shénme?", mean: "何？" }],
+        grammar: "「的」は日本語の「〜の」にあたる所有の助詞です。「你的爱好（あなたの趣味）＝ 什么（何）」というシンプルなイコール文です。" },
+      { id: 13, category: "china", jp: "中国に行ったことはありますか？", zh: "你去过中国吗？", pinyin: "Nǐ qùguo Zhōngguó ma?", slotNote: "◯◯ ＝ 中国に行く（去中国）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "去", py: "qù", mean: "行く" }, { zh: "过", py: "guo", mean: "〜したことがある" }, { zh: "中国", py: "Zhōngguó", mean: "中国へ", isSlot: true }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }],
+        grammar: "動詞のすぐ後ろに「过（guo）」をつけると「過去に〜した経験がある」という意味になります。" },
+      { id: 14, category: "travel", jp: "写真を撮ってもいいですか？", zh: "我可以拍照吗？", pinyin: "Wǒ kěyǐ pāizhào ma?", slotNote: "◯◯ ＝ 写真を撮る（拍照）",
+        chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "可以", py: "kěyǐ", mean: "〜してもよい" }, { zh: "拍照", py: "pāizhào", mean: "写真を撮る", isSlot: true }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }],
+        grammar: "助動詞「可以」を動詞の前に置くと「〜してもよい（許可）」を表します。" },
+      { id: 15, category: "china", jp: "いつ中国に行きましたか？", zh: "你什么时候去中国的？", pinyin: "Nǐ shénme shíhou qù Zhōngguó de?", slotNote: "◯◯ ＝ 中国に行く（去中国）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "什么时候", py: "shénme shíhou", mean: "いつ" }, { zh: "去", py: "qù", mean: "行った" }, { zh: "中国", py: "Zhōngguó", mean: "中国へ", isSlot: true }, { zh: "的？", py: "de?", mean: "〜なの？" }],
+        grammar: "「什么时候（いつ）」は主語の後ろ・動詞の前に置きます。過去の出来事の「いつ・どこで」を尋ねるときは文末に「的」をつけます。" },
+      { id: 16, category: "china", jp: "中国が好きですか？", zh: "你喜欢中国吗？", pinyin: "Nǐ xǐhuān Zhōngguó ma?", slotNote: "◯◯ ＝ 中国（中国）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "喜欢", py: "xǐhuān", mean: "好きだ" }, { zh: "中国", py: "Zhōngguó", mean: "中国が", isSlot: true }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }],
+        grammar: "「主語（你）＋ 動詞（喜欢）＋ 目的語（中国）＋ 吗？」の基本文型です。" },
+      { id: 17, category: "daily", jp: "「你好」はどういう意味ですか？", zh: "“你好”是什么意思？", pinyin: "“Nǐ hǎo” shì shénme yìsi?", slotNote: "◯◯ ＝ 你好（中国語の単語）",
+        chunks: [{ zh: "“你好”", py: "“Nǐ hǎo”", mean: "「ニーハオ」は", isSlot: true }, { zh: "是", py: "shì", mean: "〜である" }, { zh: "什么", py: "shénme", mean: "何の" }, { zh: "意思？", py: "yìsi?", mean: "意味？" }],
+        grammar: "「[単語] ＋ 是什么意思？」で「〜はどういう意味ですか？」という学習に必須のフレーズです。" },
+      { id: 18, category: "china", jp: "中国語ができますか？", zh: "你会中文吗？", pinyin: "Nǐ huì Zhōngwén ma?", slotNote: "◯◯ ＝ 中国語（中文）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "会", py: "huì", mean: "〜ができる" }, { zh: "中文", py: "Zhōngwén", mean: "中国語が", isSlot: true }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }],
+        grammar: "「会」の後ろには動詞だけでなく、言語名や技能を表す名詞を直接置くこともできます。" },
+      { id: 19, category: "china", jp: "中国の地図がありますか？", zh: "你有中国地图吗？", pinyin: "Nǐ yǒu Zhōngguó dìtú ma?", slotNote: "◯◯ ＝ 中国の地図（中国地图）",
+        chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "有", py: "yǒu", mean: "持っている・ある" }, { zh: "中国地图", py: "Zhōngguó dìtú", mean: "中国の地図を", isSlot: true }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }],
+        grammar: "「有」は「持っている・存在する」を表す重要動詞です。否定は「没有（ありません）」です。" },
+      { id: 20, category: "daily", jp: "もう一度言ってください", zh: "请再说一遍", pinyin: "Qǐng zài shuō yī biàn", slotNote: null,
+        chunks: [{ zh: "请", py: "Qǐng", mean: "どうぞ〜してください" }, { zh: "再", py: "zài", mean: "もう一度" }, { zh: "说", py: "shuō", mean: "言う" }, { zh: "一遍", py: "yī biàn", mean: "1回（最初から最後まで）" }],
+        grammar: "「请（どうぞ）」＋「再（再び）」＋「说（言う）」＋「一遍（1回通しで）」という語順になります。" },
+      { id: 21, category: "travel", jp: "この中国茶はいくらですか？", zh: "这个中国茶多少钱？", pinyin: "Zhège Zhōngguó chá duōshao qián?", slotNote: "◯◯ ＝ この中国茶（这个中国茶）",
+        chunks: [{ zh: "这个", py: "Zhège", mean: "この" }, { zh: "中国茶", py: "Zhōngguó chá", mean: "中国茶は", isSlot: true }, { zh: "多少", py: "duōshao", mean: "どれくらいの" }, { zh: "钱？", py: "qián?", mean: "お金（値段）？" }],
+        grammar: "「[商品名] ＋ 多少钱？」で値段を聞きます。間に「是」を入れず、名詞の後ろにそのまま「多少钱」を並べます。" },
+      { id: 22, category: "china", jp: "中国に行きたいです", zh: "我想去中国", pinyin: "Wǒ xiǎng qù Zhōngguó", slotNote: "◯◯ ＝ 中国（中国）",
+        chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "想", py: "xiǎng", mean: "〜したい" }, { zh: "去", py: "qù", mean: "行く" }, { zh: "中国", py: "Zhōngguó", mean: "中国へ", isSlot: true }],
+        grammar: "動詞「去（行く）」の前に助動詞「想（〜したい）」を置くだけで願望を表せます。" },
+      { id: 23, category: "travel", jp: "中国大使館まではどうやって行きますか？", zh: "去中国大使馆怎么走？", pinyin: "Qù Zhōngguó Dàshǐguǎn zěnme zǒu?", slotNote: "◯◯ ＝ 中国大使館（中国大使馆）",
+        chunks: [{ zh: "去", py: "Qù", mean: "行くには" }, { zh: "中国大使馆", py: "Zhōngguó Dàshǐguǎn", mean: "中国大使館へ", isSlot: true }, { zh: "怎么", py: "zěnme", mean: "どうやって" }, { zh: "走？", py: "zǒu?", mean: "行く（進む）？" }],
+        grammar: "「去 ＋ [目的地] ＋ 怎么走？」は道案内の鉄板フレーズです。" },
+      { id: 24, category: "daily", jp: "どの中国料理ですか？", zh: "哪一道中国菜？", pinyin: "Nǎ yī dào Zhōngguó cài?", slotNote: "◯◯ ＝ 中国料理（中国菜）",
+        chunks: [{ zh: "哪", py: "Nǎ", mean: "どの" }, { zh: "一道", py: "yī dào", mean: "1品の" }, { zh: "中国菜？", py: "Zhōngguó cài?", mean: "中国料理？", isSlot: true }],
+        grammar: "「哪 ＋ [数詞＋量詞] ＋ 名詞」の語順になります。料理を数えるときは量詞「道（dào）」を使います。" },
+      { id: 25, category: "greeting", jp: "あの方はどなたですか？", zh: "那位是谁？", pinyin: "Nà wèi shì shéi?", slotNote: null,
+        chunks: [{ zh: "那", py: "Nà", mean: "あの" }, { zh: "位", py: "wèi", mean: "方（敬称量詞）" }, { zh: "是", py: "shì", mean: "〜である" }, { zh: "谁？", py: "shéi?", mean: "誰（どなた）？" }],
+        grammar: "人に「位（wèi）」を使うと「あの方」という丁寧な敬意が込められます。" },
+      { id: 26, category: "daily", jp: "何時ですか？", zh: "现在几点？", pinyin: "Xiànzài jǐ diǎn?", slotNote: null,
+        chunks: [{ zh: "现在", py: "Xiànzài", mean: "今は" }, { zh: "几", py: "jǐ", mean: "何（いくつ）" }, { zh: "点？", py: "diǎn?", mean: "時？" }],
+        grammar: "時間を尋ねるときは疑問詞「几」＋「点（〜時）」を使います。「是」は不要です。" },
+      { id: 27, category: "travel", jp: "おすすめの料理は何ですか？", zh: "有什么推荐的菜？", pinyin: "Yǒu shénme tuījiàn de cài?", slotNote: null,
+        chunks: [{ zh: "有", py: "Yǒu", mean: "ありますか" }, { zh: "什么", py: "shénme", mean: "どんな" }, { zh: "推荐的", py: "tuījiàn de", mean: "おすすめの" }, { zh: "菜？", py: "cài?", mean: "料理が？" }],
+        grammar: "「有（ある）＋ 什么（何の）＋ 推荐的菜（おすすめの料理）」と前から順に意味が繋がります。" },
+      { id: 28, category: "travel", jp: "これをください", zh: "我要这个", pinyin: "Wǒ yào zhège", slotNote: null,
+        chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "要", py: "yào", mean: "欲しい・注文する" }, { zh: "这个", py: "zhège", mean: "これを" }],
+        grammar: "注文で「〜をください」と言うときは、動詞「要（欲しい・注文する）」を使います。" },
+      { id: 29, category: "travel", jp: "お会計をお願いします", zh: "请结账", pinyin: "Qǐng jiézhàng", slotNote: null,
+        chunks: [{ zh: "请", py: "Qǐng", mean: "お願いします" }, { zh: "结账", py: "jiézhàng", mean: "会計する" }],
+        grammar: "丁寧な依頼を表す「请（お願いします）」の後ろに、動詞「结账（会計をする）」を置きます。" },
+      { id: 30, category: "travel", jp: "中国語を教えていただけますか？", zh: "可以请您教我中文吗？", pinyin: "Kěyǐ qǐng nín jiāo wǒ Zhōngwén ma?", slotNote: "◯◯ ＝ 中国語を教える（教我中文）",
+        chunks: [{ zh: "可以", py: "Kěyǐ", mean: "〜できますか" }, { zh: "请", py: "qǐng", mean: "お願いする" }, { zh: "您", py: "nín", mean: "あなたに（敬称）" }, { zh: "教", py: "jiāo", mean: "教えることを" }, { zh: "我", py: "wǒ", mean: "私に" }, { zh: "中文", py: "Zhōngwén", mean: "中国語を", isSlot: true }, { zh: "吗？", py: "ma?", mean: "〜でしょうか？" }],
+        grammar: "「可以请您 ＋ [してほしいこと] ＋ 吗？」は丁寧な依頼の型です。動詞「教」の後ろに「人（我）＋モノ（中文）」の順で置きます。" }
+    ];
+
+    // =========================================================================
+    // 2. CORE GRAMMAR DATA (16 STEPS)
+    // =========================================================================
+    const GRAMMAR_DATA = [
       {
-        id: 1,
-        category: "greeting",
-        jp: "お名前は何ですか？",
-        zh: "你叫什么名字？",
-        pinyin: "Nǐ jiào shénme míngzi?",
-        slotNote: null,
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "叫", py: "jiào", mean: "〜と呼ばれる（名乗る）" },
-          { zh: "什么", py: "shénme", mean: "何の" },
-          { zh: "名字？", py: "míngzi?", mean: "名前？" }
-        ],
-        grammar: "中国語は「主語＋動詞＋目的語」の語順です。疑問詞「什么（何）」は英語のように文頭へ移動せず、<strong>答えが入る場所（名前＝名字の前）にそのまま置く</strong>のが鉄則です。答えるときは「我叫〇〇（私は〇〇と言います）」と語順をそのまま使います。"
+        step: 1, level: "basic",
+        title: "基本語順（SVO）：主語 ＋ 動詞 ＋ 目的語",
+        formula: "[主語 S] ＋ [動詞 V] ＋ [目的語 O]",
+        summary: "中国語の基本は英語と同じSVO語順です。日本語のように動詞を最後まで待つ必要はなく、結論（動作）がすぐに来ます。",
+        examples: [
+          {
+            zh: "我喝中国茶。", py: "Wǒ hē Zhōngguó chá.", jp: "私は中国茶を飲みます。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "喝", py: "hē", mean: "飲む" }, { zh: "中国茶。", py: "Zhōngguó chá.", mean: "中国茶を" }]
+          },
+          {
+            zh: "他学习汉语。", py: "Tā xuéxí Hànyǔ.", jp: "彼は中国語を勉強します。",
+            chunks: [{ zh: "他", py: "Tā", mean: "彼は" }, { zh: "学习", py: "xuéxí", mean: "勉強する" }, { zh: "汉语。", py: "Hànyǔ.", mean: "中国語を" }]
+          }
+        ]
       },
       {
-        id: 2,
-        category: "greeting",
-        jp: "出身地はどこですか？",
-        zh: "你是哪里人？",
-        pinyin: "Nǐ shì nǎlǐ rén?",
-        slotNote: null,
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "是", py: "shì", mean: "〜である（＝）" },
-          { zh: "哪里", py: "nǎlǐ", mean: "どこの" },
-          { zh: "人？", py: "rén?", mean: "人？" }
-        ],
-        grammar: "「A 是 B」で「AはBです」を表します。「哪里（どこ）」＋「人（ひと）」で「どこの人＝出身」になります。答えるときは「哪里」の部分に地名を入れて「我是日本人（私は日本人です）」「我是东京人（東京出身です）」と言います。"
+        step: 2, level: "basic",
+        title: "「是」の文（A ＝ B）と「形容詞述語文」",
+        formula: "[名詞 A] ＋ 是 ＋ [名詞 B]  ／  [主語] ＋ 很 ＋ [形容詞]",
+        summary: "「AはBです（A＝B）」のときだけ「是」を使います。「〜は大きい・美味しい」など形容詞が述語になるときは「是」を入れず、代わりに調子を整える「很」を置きます。",
+        examples: [
+          {
+            zh: "我是公司职员。", py: "Wǒ shì gōngsī zhíyuán.", jp: "私は会社員です。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "是", py: "shì", mean: "＝である" }, { zh: "公司职员。", py: "gōngsī zhíyuán.", mean: "会社員" }]
+          },
+          {
+            zh: "中国菜很好吃。", py: "Zhōngguó cài hěn hǎochī.", jp: "中華料理はとても美味しいです。",
+            chunks: [{ zh: "中国菜", py: "Zhōngguó cài", mean: "中華料理は" }, { zh: "很", py: "hěn", mean: "とても" }, { zh: "好吃。", py: "hǎochī.", mean: "美味しい" }]
+          }
+        ]
       },
       {
-        id: 3,
-        category: "greeting",
-        jp: "どこに住んでいますか？",
-        zh: "你住在哪里？",
-        pinyin: "Nǐ zhù zài nǎlǐ?",
-        slotNote: null,
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "住", py: "zhù", mean: "住んでいる" },
-          { zh: "在", py: "zài", mean: "〜に（場所）" },
-          { zh: "哪里？", py: "nǎlǐ?", mean: "どこ？" }
-        ],
-        grammar: "動詞「住（住む）」の後ろに前置詞「在（〜に）」＋場所を続けて「〜に住む」という塊を作ります。疑問詞「哪里（どこ）」はやはり文末の「場所の位置」にそのまま置きます。"
+        step: 3, level: "basic",
+        title: "否定の使い分け：「不」と「没」",
+        formula: "不 ＋ [現在・未来・習慣・意志]  ／  没(有) ＋ [過去の事実・所有]",
+        summary: "否定には2種類あります。「しない・〜ではない（意志・現在の状態）」は<strong>不（bù）</strong>、「しなかった・持っていない（過去の事実・所有の否定）」は<strong>没（méi）</strong>を使います。",
+        examples: [
+          {
+            zh: "我不吃辣的菜。", py: "Wǒ bù chī là de cài.", jp: "私は辛い料理を食べません。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "不", py: "bù", mean: "〜しない" }, { zh: "吃", py: "chī", mean: "食べる" }, { zh: "辣的菜。", py: "là de cài.", mean: "辛い料理を" }]
+          },
+          {
+            zh: "我昨天没去学校。", py: "Wǒ zuótiān méi qù xuéxiào.", jp: "私は昨日学校へ行きませんでした。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "昨天", py: "zuótiān", mean: "昨日" }, { zh: "没", py: "méi", mean: "〜しなかった" }, { zh: "去", py: "qù", mean: "行く" }, { zh: "学校。", py: "xuéxiào.", mean: "学校へ" }]
+          }
+        ]
       },
       {
-        id: 4,
-        category: "greeting",
-        jp: "元気ですか？",
-        zh: "你好吗？",
-        pinyin: "Nǐ hǎo ma?",
-        slotNote: null,
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "好", py: "hǎo", mean: "元気だ・良い" },
-          { zh: "吗？", py: "ma?", mean: "〜ですか？（疑問）" }
-        ],
-        grammar: "中国語では形容詞「好（良い・元気）」がそのまま述語になり、「是（です）」は不要です。普通の文「你好（あなたは元気だ）」の文末に疑問助詞「吗（〜か？）」をつけるだけで疑問文が完成します。"
+        step: 4, level: "basic",
+        title: "3つの疑問文パターン（吗・疑問詞・反復疑問）",
+        formula: "[平叙文] ＋ 吗？  ／  [動詞] ＋ 不/没 ＋ [動詞]？",
+        summary: "①文末に「吗」をつける、②「什么（何）・谁（誰）・哪里（どこ）」を答えの位置に置く、③「去不去（行く？行かない？）」のように肯定と否定を並べる、の3パターンで質問できます。",
+        examples: [
+          {
+            zh: "你明天去不去北京？", py: "Nǐ míngtiān qù bu qù Běijīng?", jp: "あなたは明日北京に行きますか？",
+            chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "明天", py: "míngtiān", mean: "明日" }, { zh: "去不去", py: "qù bu qù", mean: "行く？行かない？" }, { zh: "北京？", py: "Běijīng?", mean: "北京へ" }]
+          },
+          {
+            zh: "你想买什么？", py: "Nǐ xiǎng mǎi shénme?", jp: "あなたは何を買いたいですか？",
+            chunks: [{ zh: "你", py: "Nǐ", mean: "あなたは" }, { zh: "想", py: "xiǎng", mean: "〜したい" }, { zh: "买", py: "mǎi", mean: "買う" }, { zh: "什么？", py: "shénme?", mean: "何を？" }]
+          }
+        ]
       },
       {
-        id: 5,
-        category: "greeting",
-        jp: "あなたはどうですか？",
-        zh: "你呢？",
-        pinyin: "Nǐ ne?",
-        slotNote: null,
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "呢？", py: "ne?", mean: "〜はどう？（聞き返し）" }
-        ],
-        grammar: "名詞や代名詞の後ろに「呢」をつけると、「〜はどうですか？」と相手に同じ質問を聞き返す便利な表現になります。「我很好，你呢？（私は元気です、あなたは？）」のように使います。"
+        step: 5, level: "basic",
+        title: "存在と所有：「有」と「在」",
+        formula: "[場所] ＋ 有 ＋ [モノ]（〜がある）  ／  [人/モノ] ＋ 在 ＋ [場所]（〜にいる）",
+        summary: "「机の上に本がある（場所が先）」なら<strong>有</strong>、「本は机の上にある（モノが先）」なら<strong>在</strong>を使います。どちらも左から見えた順に並べるだけです。",
+        examples: [
+          {
+            zh: "前面有一个地铁站。", py: "Qiánmiàn yǒu yī gè dìtiězhàn.", jp: "前方に地下鉄の駅が1つあります。",
+            chunks: [{ zh: "前面", py: "Qiánmiàn", mean: "前方に" }, { zh: "有", py: "yǒu", mean: "ある" }, { zh: "一个", py: "yī gè", mean: "1つの" }, { zh: "地铁站。", py: "dìtiězhàn.", mean: "地下鉄駅が" }]
+          },
+          {
+            zh: "我的手机在包里。", py: "Wǒ de shǒujī zài bāo lǐ.", jp: "私のスマホはカバンの中にあります。",
+            chunks: [{ zh: "我的手机", py: "Wǒ de shǒujī", mean: "私のスマホは" }, { zh: "在", py: "zài", mean: "〜にある" }, { zh: "包里。", py: "bāo lǐ.", mean: "カバンの中に" }]
+          }
+        ]
       },
       {
-        id: 6,
-        category: "greeting",
-        jp: "はじめまして",
-        zh: "很高兴认识你",
-        pinyin: "Hěn gāoxìng rènshi nǐ",
-        slotNote: null,
-        chunks: [
-          { zh: "很", py: "Hěn", mean: "とても" },
-          { zh: "高兴", py: "gāoxìng", mean: "嬉しい" },
-          { zh: "认识", py: "rènshi", mean: "知り合う" },
-          { zh: "你", py: "nǐ", mean: "あなたと" }
-        ],
-        grammar: "直訳すると「（あなたと）知り合えてとても嬉しい」となり、これが「はじめまして」の定番挨拶です。「很」は「とても」という意味ですが、中国語の形容詞（高兴）の前には調子を整えるために習慣的に置かれます。"
+        step: 6, level: "basic",
+        title: "修飾語をつなぐ「的（〜の）」と量詞",
+        formula: "[修飾語] ＋ 的 ＋ [名詞]  ／  [数詞] ＋ [量詞] ＋ [名詞]",
+        summary: "名詞を詳しく説明するときは間に<strong>的</strong>を入れます。また、数を数えるときは必ず「一<strong>个</strong>人」「两<strong>杯</strong>茶」のように量詞を挟みます。",
+        examples: [
+          {
+            zh: "这是我朋友的书。", py: "Zhè shì wǒ péngyou de shū.", jp: "これは私の友達の本です。",
+            chunks: [{ zh: "这", py: "Zhè", mean: "これは" }, { zh: "是", py: "shì", mean: "〜である" }, { zh: "我朋友的", py: "wǒ péngyou de", mean: "私の友達の" }, { zh: "书。", py: "shū.", mean: "本" }]
+          },
+          {
+            zh: "我要两杯咖啡。", py: "Wǒ yào liǎng bēi kāfēi.", jp: "私はコーヒーを2杯注文します。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "要", py: "yào", mean: "注文する" }, { zh: "两杯", py: "liǎng bēi", mean: "2杯の" }, { zh: "咖啡。", py: "kāfēi.", mean: "コーヒーを" }]
+          }
+        ]
       },
       {
-        id: 7,
-        category: "daily",
-        jp: "何をしていますか？",
-        zh: "你在做什么？",
-        pinyin: "Nǐ zài zuò shénme?",
-        slotNote: null,
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "在", py: "zài", mean: "〜している最中だ（進行）" },
-          { zh: "做", py: "zuò", mean: "する" },
-          { zh: "什么？", py: "shénme?", mean: "何を？" }
-        ],
-        grammar: "動詞「做（する）」の直前に「在」を置くと「今まさに〜しているところ（現在進行形）」を表します。最後の「什么（何）」を具体的な行動に変えれば「我在学习中文（中国語を勉強しています）」と答えられます。"
+        step: 7, level: "time",
+        title: "時間と場所の語順（S ＋ 時間 ＋ 場所 ＋ V ＋ O）",
+        formula: "[主語] ＋ [いつ] ＋ [どこで] ＋ [何をする]",
+        summary: "中国語は<strong>「大きな背景（時間・場所）から具体的な行動へ」</strong>向かう語順です。「いつ」「どこで」は動詞の前に置きます。",
+        examples: [
+          {
+            zh: "我每天在图书馆看书。", py: "Wǒ měitiān zài túshūguǎn kànshū.", jp: "私は毎日図書館で本を読みます。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "每天", py: "měitiān", mean: "毎日" }, { zh: "在图书馆", py: "zài túshūguǎn", mean: "図書館で" }, { zh: "看书。", py: "kànshū.", mean: "本を読む" }]
+          },
+          {
+            zh: "我们下午三点在机场见面。", py: "Wǒmen xiàwǔ sān diǎn zài jīchǎng jiànmiàn.", jp: "私たちは午後3時に空港で会います。",
+            chunks: [{ zh: "我们", py: "Wǒmen", mean: "私たちは" }, { zh: "下午三点", py: "xiàwǔ sān diǎn", mean: "午後3時に" }, { zh: "在机场", py: "zài jīchǎng", mean: "空港で" }, { zh: "见面。", py: "jiànmiàn.", mean: "会う" }]
+          }
+        ]
       },
       {
-        id: 8,
-        category: "china",
-        jp: "中国語を話しますか？",
-        zh: "你会说中文吗？",
-        pinyin: "Nǐ huì shuō Zhōngwén ma?",
-        slotNote: "◯◯ ＝ 中国語（中文）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "会", py: "huì", mean: "〜できる（習得した技能）" },
-          { zh: "说", py: "shuō", mean: "話す" },
-          { zh: "中文", py: "Zhōngwén", mean: "中国語を", isSlot: true },
-          { zh: "吗？", py: "ma?", mean: "〜ですか？" }
-        ],
-        grammar: "助動詞「会」は、学習や練習によって身につけた能力「〜できる」を表します。「会 ＋ 动词（说）＋ 目的语（中文）」と前から順に並び、最後に「吗」をつけて質問します。英語なら「你会说英语吗？」に入れ替え可能です。"
+        step: 8, level: "time",
+        title: "完了・変化の「了（le）」",
+        formula: "[動詞] ＋ 了 ＋ [目的語]（動作の完了）  ／  [文全体] ＋ 了（状況の変化）",
+        summary: "「了」は単なる過去形ではなく<strong>「動作が完了した」「新しい状況に変わった（〜になった）」</strong>ことを表します。",
+        examples: [
+          {
+            zh: "我买了一件新衣服。", py: "Wǒ mǎi le yī jiàn xīn yīfu.", jp: "私は新しい服を1着買いました。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "买了", py: "mǎi le", mean: "買い終えた" }, { zh: "一件", py: "yī jiàn", mean: "1着の" }, { zh: "新衣服。", py: "xīn yīfu.", mean: "新しい服を" }]
+          },
+          {
+            zh: "下雨了，我们回家吧。", py: "Xiàyǔ le, wǒmen huíjiā ba.", jp: "雨が降ってきた（状況変化）、家に帰ろう。",
+            chunks: [{ zh: "下雨了，", py: "Xiàyǔ le,", mean: "雨が降ってきた、" }, { zh: "我们", py: "wǒmen", mean: "私たちは" }, { zh: "回家吧。", py: "huíjiā ba.", mean: "家に帰ろう" }]
+          }
+        ]
       },
       {
-        id: 9,
-        category: "china",
-        jp: "なぜ中国語を勉強していますか？",
-        zh: "你为什么学习中文？",
-        pinyin: "Nǐ wèishénme xuéxí Zhōngwén?",
-        slotNote: "◯◯ ＝ 中国語（中文）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "为什么", py: "wèishénme", mean: "なぜ" },
-          { zh: "学习", py: "xuéxí", mean: "勉強する" },
-          { zh: "中文？", py: "Zhōngwén?", mean: "中国語を？", isSlot: true }
-        ],
-        grammar: "理由を尋ねる「为什么（なぜ）」は、<strong>主語（你）のすぐ後ろ、動詞（学习）の前</strong>に置くのが中国語の語順です。疑問詞があるので文末の「吗」はつけません。"
+        step: 9, level: "time",
+        title: "進行の「在 / 正在」と持続の「着（zhe）」",
+        formula: "正在 ＋ [動詞]（〜している最中）  ／  [動詞] ＋ 着（〜したままだ）",
+        summary: "動作が進行中なら動詞の前に<strong>在 / 正在</strong>、動作の結果がそのまま続いている状態（「ドアが開いている」「服を着ている」）なら動詞の後ろに<strong>着</strong>をつけます。",
+        examples: [
+          {
+            zh: "妈妈正在做晚饭。", py: "Māma zhèngzài zuò wǎnfàn.", jp: "お母さんは今まさに夕食を作っています。",
+            chunks: [{ zh: "妈妈", py: "Māma", mean: "お母さんは" }, { zh: "正在", py: "zhèngzài", mean: "今まさに〜中" }, { zh: "做", py: "zuò", mean: "作る" }, { zh: "晚饭。", py: "wǎnfàn.", mean: "夕食を" }]
+          },
+          {
+            zh: "门开着呢。", py: "Mén kāi zhe ne.", jp: "ドアが開いていますよ（開いた状態です）。",
+            chunks: [{ zh: "门", py: "Mén", mean: "ドアは" }, { zh: "开着", py: "kāi zhe", mean: "開いた状態だ" }, { zh: "呢。", py: "ne.", mean: "〜ですよ" }]
+          }
+        ]
       },
       {
-        id: 10,
-        category: "china",
-        jp: "なぜなら中国が好きだからです",
-        zh: "因为我喜欢中国",
-        pinyin: "Yīnwèi wǒ xǐhuān Zhōngguó",
-        slotNote: "◯◯ ＝ 中国が好き（我喜欢中国）",
-        chunks: [
-          { zh: "因为", py: "Yīnwèi", mean: "なぜなら" },
-          { zh: "我", py: "wǒ", mean: "私は" },
-          { zh: "喜欢", py: "xǐhuān", mean: "好きだ" },
-          { zh: "中国", py: "Zhōngguó", mean: "中国が", isSlot: true }
-        ],
-        grammar: "「为什么（なぜ？）」と聞かれたら、文頭に「因为（なぜなら〜）」を置いて、後ろに「主語（我）＋動詞（喜欢）＋対象（中国）」を続けます。「中国」の部分を「中国菜（中華料理）」「中国电影（中国映画）」などに変えて応用できます。"
+        step: 10, level: "time",
+        title: "助動詞の使い分け：想・要・会・能・可以",
+        formula: "[主語] ＋ [助動詞] ＋ [動詞] ＋ [目的語]",
+        summary: "<strong>想</strong>（〜したい・願望）、<strong>要</strong>（〜するつもりだ・必要だ）、<strong>会</strong>（習得して〜できる）、<strong>能</strong>（能力・条件的に〜できる）、<strong>可以</strong>（許可されて〜してもよい）を動詞の前に置きます。",
+        examples: [
+          {
+            zh: "我想去上海旅游。", py: "Wǒ xiǎng qù Shànghǎi lǚyóu.", jp: "私は上海へ旅行に行きたいです。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "想", py: "xiǎng", mean: "〜したい" }, { zh: "去上海", py: "qù Shànghǎi", mean: "上海へ行って" }, { zh: "旅游。", py: "lǚyóu.", mean: "旅行する" }]
+          },
+          {
+            zh: "这里可以刷卡吗？", py: "Zhèlǐ kěyǐ shuākǎ ma?", jp: "ここはカード払いができますか（許可）？",
+            chunks: [{ zh: "这里", py: "Zhèlǐ", mean: "ここは" }, { zh: "可以", py: "kěyǐ", mean: "〜してもよい" }, { zh: "刷卡", py: "shuākǎ", mean: "カードを使う" }, { zh: "吗？", py: "ma?", mean: "〜ですか？" }]
+          }
+        ]
       },
       {
-        id: 11,
-        category: "china",
-        jp: "どれくらい中国語を学んでいますか？",
-        zh: "你学中文多久了？",
-        pinyin: "Nǐ xué Zhōngwén duōjiǔ le?",
-        slotNote: "◯◯ ＝ 中国語（中文）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "学", py: "xué", mean: "学ぶ" },
-          { zh: "中文", py: "Zhōngwén", mean: "中国語を", isSlot: true },
-          { zh: "多久", py: "duōjiǔ", mean: "どれくらいの期間" },
-          { zh: "了？", py: "le?", mean: "〜になった？（継続）" }
-        ],
-        grammar: "「動詞（学）＋目的語（中文）」の後ろに期間を表す「多久（どのくらいの間）」を置き、文末に変化・継続の「了」をつけます。答えるときは「多久」の場所に期間を入れて「我学中文半年了（半年学んでいます）」と言います。"
+        step: 11, level: "time",
+        title: "比較文：「A 比 B ＋ 形容詞」",
+        formula: "[A] ＋ 比 ＋ [B] ＋ [形容詞] ＋ [差の数量]",
+        summary: "「AはBより〜だ」と言うときは<strong>比（bǐ）</strong>を使います。注意点：比較文では「很」を使わず、もっと強調したいときは後ろに「得多（ずっと）」や具体的な差を置きます。",
+        examples: [
+          {
+            zh: "今天比昨天热得多。", py: "Jīntiān bǐ zuótiān rè de duō.", jp: "今日は昨日よりずっと暑いです。",
+            chunks: [{ zh: "今天", py: "Jīntiān", mean: "今日は" }, { zh: "比", py: "bǐ", mean: "〜と比べて" }, { zh: "昨天", py: "zuótiān", mean: "昨日より" }, { zh: "热得多。", py: "rè de duō.", mean: "ずっと暑い" }]
+          },
+          {
+            zh: "飞机比火车快。", py: "Fēijī bǐ huǒchē kuài.", jp: "飛行機は電車より速いです。",
+            chunks: [{ zh: "飞机", py: "Fēijī", mean: "飛行機は" }, { zh: "比", py: "bǐ", mean: "〜と比べて" }, { zh: "火车", py: "huǒchē", mean: "電車より" }, { zh: "快。", py: "kuài.", mean: "速い" }]
+          }
+        ]
       },
       {
-        id: 12,
-        category: "greeting",
-        jp: "趣味は何ですか？",
-        zh: "你的爱好是什么？",
-        pinyin: "Nǐ de àihào shì shénme?",
-        slotNote: null,
-        chunks: [
-          { zh: "你的", py: "Nǐ de", mean: "あなたの" },
-          { zh: "爱好", py: "àihào", mean: "趣味は" },
-          { zh: "是", py: "shì", mean: "〜である（＝）" },
-          { zh: "什么？", py: "shénme?", mean: "何？" }
-        ],
-        grammar: "「的」は日本語の「〜の」にあたる所有の助詞です。「你的爱好（あなたの趣味）＝ 什么（何）」というシンプルなイコール文です。答えるときは「我的爱好是旅行（私の趣味は旅行です）」のように言います。"
+        step: 12, level: "advanced",
+        title: "様態補語：「動詞 ＋ 得 ＋ 形容詞」",
+        formula: "[主語] ＋ [動詞] ＋ 得 ＋ [評価・程度]",
+        summary: "「話すのが上手だ」「走るのが速い」のように<strong>動作の程度や上手下手</strong>を評価するときは、動詞の後ろに<strong>得（de）</strong>をつけて形容詞を続けます。",
+        examples: [
+          {
+            zh: "你说中文说得很好。", py: "Nǐ shuō Zhōngwén shuō de hěn hǎo.", jp: "あなたは中国語を話すのがとても上手ですね。",
+            chunks: [{ zh: "你说中文", py: "Nǐ shuō Zhōngwén", mean: "あなたが中国語を話すのは" }, { zh: "说得", py: "shuō de", mean: "話しぶりが" }, { zh: "很好。", py: "hěn hǎo.", mean: "とても良い" }]
+          },
+          {
+            zh: "他每天起得很早。", py: "Tā měitiān qǐ de hěn zǎo.", jp: "彼は毎日起きるのがとても早いです。",
+            chunks: [{ zh: "他", py: "Tā", mean: "彼は" }, { zh: "每天", py: "měitiān", mean: "毎日" }, { zh: "起得", py: "qǐ de", mean: "起きるのが" }, { zh: "很早。", py: "hěn zǎo.", mean: "とても早い" }]
+          }
+        ]
       },
       {
-        id: 13,
-        category: "china",
-        jp: "中国に行ったことはありますか？",
-        zh: "你去过中国吗？",
-        pinyin: "Nǐ qùguo Zhōngguó ma?",
-        slotNote: "◯◯ ＝ 中国に行く（去中国）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "去", py: "qù", mean: "行く" },
-          { zh: "过", py: "guo", mean: "〜したことがある（経験）" },
-          { zh: "中国", py: "Zhōngguó", mean: "中国へ", isSlot: true },
-          { zh: "吗？", py: "ma?", mean: "〜ですか？" }
-        ],
-        grammar: "動詞のすぐ後ろに「过（guo）」をつけると「過去に〜した経験がある」という意味になります。「去（行く）＋ 过（経験）＋ 中国（場所）」の語順です。「吃过中国菜吗？（中華料理を食べたことはありますか？）」のように入れ替えられます。"
+        step: 13, level: "advanced",
+        title: "結果補語：「動作 ＋ 結果」のワンセット",
+        formula: "[動詞] ＋ [結果（完・懂・见・好・到）]",
+        summary: "中国語は「見る（看）」と「見えた（看见）」、「聞く（听）」と「聞き取れた（听懂）」を区別します。動詞の後ろに結果を表す1文字をくっつけます。",
+        examples: [
+          {
+            zh: "我听懂了老师的话。", py: "Wǒ tīngdǒng le lǎoshī de huà.", jp: "私は先生の話を聞いて理解できました。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "听懂了", py: "tīngdǒng le", mean: "聞いて理解した" }, { zh: "老师的话。", py: "lǎoshī de huà.", mean: "先生の話を" }]
+          },
+          {
+            zh: "作业已经做完了。", py: "Zuòyè yǐjīng zuòwán le.", jp: "宿題はすでにやり終えました。",
+            chunks: [{ zh: "作业", py: "Zuòyè", mean: "宿題は" }, { zh: "已经", py: "yǐjīng", mean: "すでに" }, { zh: "做完了。", py: "zuòwán le.", mean: "やり終えた" }]
+          }
+        ]
       },
       {
-        id: 14,
-        category: "travel",
-        jp: "写真を撮ってもいいですか？",
-        zh: "我可以拍照吗？",
-        pinyin: "Wǒ kěyǐ pāizhào ma?",
-        slotNote: "◯◯ ＝ 写真を撮る（拍照）",
-        chunks: [
-          { zh: "我", py: "Wǒ", mean: "私は" },
-          { zh: "可以", py: "kěyǐ", mean: "〜してもよい（許可）" },
-          { zh: "拍照", py: "pāizhào", mean: "写真を撮る", isSlot: true },
-          { zh: "吗？", py: "ma?", mean: "〜ですか？" }
-        ],
-        grammar: "助動詞「可以」を動詞の前に置くと「〜してもよい（許可）」を表します。「我可以 ＋ [したい行動] ＋ 吗？」の型を覚えておけば、「我可以坐这里吗？（ここに座ってもいいですか？）」など幅広く使えます。"
+        step: 14, level: "advanced",
+        title: "方向補語：「〜してくる（来）・〜していく（去）」",
+        formula: "[動詞] ＋ [方向（上/下/进/出/回）] ＋ 来 / 去",
+        summary: "話し手に近づく動きなら<strong>来（lái）</strong>、離れる動きなら<strong>去（qù）</strong>を動詞の後ろにつけます。",
+        examples: [
+          {
+            zh: "请进来坐吧。", py: "Qǐng jìnlái zuò ba.", jp: "どうぞ中に入って座ってください（話し手は中にいる）。",
+            chunks: [{ zh: "请", py: "Qǐng", mean: "どうぞ" }, { zh: "进来", py: "jìnlái", mean: "入って来て" }, { zh: "坐吧。", py: "zuò ba.", mean: "座ってください" }]
+          },
+          {
+            zh: "他已经回去了。", py: "Tā yǐjīng huíqù le.", jp: "彼はすでに帰っていきました。",
+            chunks: [{ zh: "他", py: "Tā", mean: "彼は" }, { zh: "已经", py: "yǐjīng", mean: "すでに" }, { zh: "回去了。", py: "huíqù le.", mean: "帰っていった" }]
+          }
+        ]
       },
       {
-        id: 15,
-        category: "china",
-        jp: "いつ中国に行きましたか？",
-        zh: "你什么时候去中国的？",
-        pinyin: "Nǐ shénme shíhou qù Zhōngguó de?",
-        slotNote: "◯◯ ＝ 中国に行く（去中国）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "什么时候", py: "shénme shíhou", mean: "いつ" },
-          { zh: "去", py: "qù", mean: "行った" },
-          { zh: "中国", py: "Zhōngguó", mean: "中国へ", isSlot: true },
-          { zh: "的？", py: "de?", mean: "〜なの？（過去の焦点）" }
-        ],
-        grammar: "「什么时候（いつ）」は主語の後ろ・動詞の前に置きます。すでに終わった出来事の「いつ・どこで・誰が」をピンポイントで尋ねるときは、文末に「的」をつける（是〜的構文）のが自然な中国語です。"
+        step: 15, level: "advanced",
+        title: "把（bǎ）構文：「〜を（どう処理するか）」",
+        formula: "[主語] ＋ 把 ＋ [特定のモノ] ＋ [動詞 ＋ 処置の結果]",
+        summary: "特定のモノを「どこへ置く・どう変える」と<strong>処置・操作</strong>するとき、目的語を「把」の後ろに先出しして、最後にどうなったかを言います。",
+        examples: [
+          {
+            zh: "请把护照给我。", py: "Qǐng bǎ hùzhào gěi wǒ.", jp: "パスポートを私に渡してください。",
+            chunks: [{ zh: "请", py: "Qǐng", mean: "どうぞ" }, { zh: "把护照", py: "bǎ hùzhào", mean: "パスポートを" }, { zh: "给我。", py: "gěi wǒ.", mean: "私に渡す" }]
+          },
+          {
+            zh: "我把门关上了。", py: "Wǒ bǎ mén guānshàng le.", jp: "私はドアを閉めました。",
+            chunks: [{ zh: "我", py: "Wǒ", mean: "私は" }, { zh: "把门", py: "bǎ mén", mean: "ドアを" }, { zh: "关上了。", py: "guānshàng le.", mean: "閉めた" }]
+          }
+        ]
       },
       {
-        id: 16,
-        category: "china",
-        jp: "中国が好きですか？",
-        zh: "你喜欢中国吗？",
-        pinyin: "Nǐ xǐhuān Zhōngguó ma?",
-        slotNote: "◯◯ ＝ 中国（中国）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "喜欢", py: "xǐhuān", mean: "好きだ" },
-          { zh: "中国", py: "Zhōngguó", mean: "中国が", isSlot: true },
-          { zh: "吗？", py: "ma?", mean: "〜ですか？" }
-        ],
-        grammar: "「主語（你）＋ 動詞（喜欢）＋ 目的語（中国）＋ 吗？」の基本文型です。「喜欢」は「〜を好む」という動詞なので、後ろに好きなモノ・コトをそのまま並べます。"
-      },
-      {
-        id: 17,
-        category: "daily",
-        jp: "「你好」はどういう意味ですか？",
-        zh: "“你好”是什么意思？",
-        pinyin: "“Nǐ hǎo” shì shénme yìsi?",
-        slotNote: "◯◯ ＝ 你好（中国語の単語）",
-        chunks: [
-          { zh: "“你好”", py: "“Nǐ hǎo”", mean: "「ニーハオ」は", isSlot: true },
-          { zh: "是", py: "shì", mean: "〜である（＝）" },
-          { zh: "什么", py: "shénme", mean: "何の" },
-          { zh: "意思？", py: "yìsi?", mean: "意味？" }
-        ],
-        grammar: "「[単語] ＋ 是什么意思？」で「〜はどういう意味ですか？」という学習に必須のフレーズです。わからない中国語に出会ったら、文頭の単語を入れ替えるだけですぐに質問できます。"
-      },
-      {
-        id: 18,
-        category: "china",
-        jp: "中国語ができますか？",
-        zh: "你会中文吗？",
-        pinyin: "Nǐ huì Zhōngwén ma?",
-        slotNote: "◯◯ ＝ 中国語（中文）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "会", py: "huì", mean: "〜ができる（習得能力）" },
-          { zh: "中文", py: "Zhōngwén", mean: "中国語が", isSlot: true },
-          { zh: "吗？", py: "ma?", mean: "〜ですか？" }
-        ],
-        grammar: "「会」の後ろには動詞だけでなく、言語名や技能を表す名詞を直接置くこともできます。「你会中文吗？（中国語ができますか？）」「你会游泳吗？（水泳ができますか？）」のように使えます。"
-      },
-      {
-        id: 19,
-        category: "china",
-        jp: "中国の地図がありますか？",
-        zh: "你有中国地图吗？",
-        pinyin: "Nǐ yǒu Zhōngguó dìtú ma?",
-        slotNote: "◯◯ ＝ 中国の地図（中国地图）",
-        chunks: [
-          { zh: "你", py: "Nǐ", mean: "あなたは" },
-          { zh: "有", py: "yǒu", mean: "持っている・ある" },
-          { zh: "中国地图", py: "Zhōngguó dìtú", mean: "中国の地図を", isSlot: true },
-          { zh: "吗？", py: "ma?", mean: "〜ですか？" }
-        ],
-        grammar: "「有」は「持っている・存在する」を表す超重要動詞です。お店や駅などで「〇〇はありますか？」と聞くときは「你有〇〇吗？（または主語を省いて 有〇〇吗？）」で通じます。否定は「没有（ありません）」です。"
-      },
-      {
-        id: 20,
-        category: "daily",
-        jp: "もう一度言ってください",
-        zh: "请再说一遍",
-        pinyin: "Qǐng zài shuō yī biàn",
-        slotNote: null,
-        chunks: [
-          { zh: "请", py: "Qǐng", mean: "どうぞ〜してください" },
-          { zh: "再", py: "zài", mean: "もう一度（再び）" },
-          { zh: "说", py: "shuō", mean: "言う" },
-          { zh: "一遍", py: "yī biàn", mean: "1回（最初から最後まで）" }
-        ],
-        grammar: "文頭の「请」は英語の Please にあたる丁寧な依頼です。「再（再び）＋ 动词（说）＋ 一遍（1回通しで）」という語順になります。「遍（biàn）」は動作の最初から終わりまでを1回と数える量詞です。"
-      },
-      {
-        id: 21,
-        category: "travel",
-        jp: "この中国茶はいくらですか？",
-        zh: "这个中国茶多少钱？",
-        pinyin: "Zhège Zhōngguó chá duōshao qián?",
-        slotNote: "◯◯ ＝ この中国茶（这个中国茶）",
-        chunks: [
-          { zh: "这个", py: "Zhège", mean: "この" },
-          { zh: "中国茶", py: "Zhōngguó chá", mean: "中国茶は", isSlot: true },
-          { zh: "多少", py: "duōshao", mean: "どれくらいの" },
-          { zh: "钱？", py: "qián?", mean: "お金（値段）？" }
-        ],
-        grammar: "「[商品名] ＋ 多少钱？」で値段を聞くことができます。間に「是」を入れず、名詞の後ろにそのまま「多少钱（いくら）」を並べるのが中国語の特徴です。"
-      },
-      {
-        id: 22,
-        category: "china",
-        jp: "中国に行きたいです",
-        zh: "我想去中国",
-        pinyin: "Wǒ xiǎng qù Zhōngguó",
-        slotNote: "◯◯ ＝ 中国（中国）",
-        chunks: [
-          { zh: "我", py: "Wǒ", mean: "私は" },
-          { zh: "想", py: "xiǎng", mean: "〜したい（願望）" },
-          { zh: "去", py: "qù", mean: "行く" },
-          { zh: "中国", py: "Zhōngguó", mean: "中国へ", isSlot: true }
-        ],
-        grammar: "動詞「去（行く）」の前に助動詞「想（〜したい）」を置くだけで願望を表せます。「中国」の部分を「北京（Běijīng）」「上海（Shànghǎi）」「万里长城（万里の長城）」に変えて練習してみましょう。"
-      },
-      {
-        id: 23,
-        category: "travel",
-        jp: "中国大使館まではどうやって行きますか？",
-        zh: "去中国大使馆怎么走？",
-        pinyin: "Qù Zhōngguó Dàshǐguǎn zěnme zǒu?",
-        slotNote: "◯◯ ＝ 中国大使館（中国大使馆）",
-        chunks: [
-          { zh: "去", py: "Qù", mean: "行くには" },
-          { zh: "中国大使馆", py: "Zhōngguó Dàshǐguǎn", mean: "中国大使館へ", isSlot: true },
-          { zh: "怎么", py: "zěnme", mean: "どうやって" },
-          { zh: "走？", py: "zǒu?", mean: "行く（進む）？" }
-        ],
-        grammar: "「去 ＋ [目的地] ＋ 怎么走？」は道案内の鉄板フレーズです。最初に「〜へ行くことは」と話題を提示し、その後に「怎么（どのように）＋ 走（行く・歩く）」と方法を尋ねます。"
-      },
-      {
-        id: 24,
-        category: "daily",
-        jp: "どの中国料理ですか？",
-        zh: "哪一道中国菜？",
-        pinyin: "Nǎ yī dào Zhōngguó cài?",
-        slotNote: "◯◯ ＝ 中国料理（中国菜）",
-        chunks: [
-          { zh: "哪", py: "Nǎ", mean: "どの" },
-          { zh: "一道", py: "yī dào", mean: "1品の（料理の量詞）" },
-          { zh: "中国菜？", py: "Zhōngguó cài?", mean: "中国料理？", isSlot: true }
-        ],
-        grammar: "「どの〇〇？」と特定するときは「哪 ＋ [数詞＋量詞] ＋ 名詞」の語順になります。料理を数えるときは量詞「道（dào）」を使います。一般的なモノなら「哪一个（どれ）」で代用できます。"
-      },
-      {
-        id: 25,
-        category: "greeting",
-        jp: "あの方はどなたですか？",
-        zh: "那位是谁？",
-        pinyin: "Nà wèi shì shéi?",
-        slotNote: null,
-        chunks: [
-          { zh: "那", py: "Nà", mean: "あの" },
-          { zh: "位", py: "wèi", mean: "方（人への敬称量詞）" },
-          { zh: "是", py: "shì", mean: "〜である（＝）" },
-          { zh: "谁？", py: "shéi?", mean: "誰（どなた）？" }
-        ],
-        grammar: "人に対して「人（rén）」ではなく「位（wèi）」を使うと「あの方」という丁寧な敬意が込められます。疑問詞「谁（誰）」を文末に置いて「あの方 ＝ 誰？」という語順になります。"
-      },
-      {
-        id: 26,
-        category: "daily",
-        jp: "何時ですか？",
-        zh: "现在几点？",
-        pinyin: "Xiànzài jǐ diǎn?",
-        slotNote: null,
-        chunks: [
-          { zh: "现在", py: "Xiànzài", mean: "今は" },
-          { zh: "几", py: "jǐ", mean: "何（いくつ）" },
-          { zh: "点？", py: "diǎn?", mean: "時？" }
-        ],
-        grammar: "時間を尋ねるときは疑問詞「几（いくつ・何）」＋「点（〜時）」を使います。ここでも「是（です）」は不要で、「现在（今）＋ 几点（何時）」をそのまま並べるだけで自然な質問になります。"
-      },
-      {
-        id: 27,
-        category: "travel",
-        jp: "おすすめの料理は何ですか？",
-        zh: "有什么推荐的菜？",
-        pinyin: "Yǒu shénme tuījiàn de cài?",
-        slotNote: null,
-        chunks: [
-          { zh: "有", py: "Yǒu", mean: "ありますか" },
-          { zh: "什么", py: "shénme", mean: "どんな" },
-          { zh: "推荐的", py: "tuījiàn de", mean: "おすすめの" },
-          { zh: "菜？", py: "cài?", mean: "料理が？" }
-        ],
-        grammar: "レストランで店員さんに聞くときの自然な表現です。「有（ある）＋ 什么（何の）＋ 推荐的菜（おすすめの料理）」と前から順に意味が繋がります。「推荐（tuījiàn）」は「推薦する・おすすめ」という意味です。"
-      },
-      {
-        id: 28,
-        category: "travel",
-        jp: "これをください",
-        zh: "我要这个",
-        pinyin: "Wǒ yào zhège",
-        slotNote: null,
-        chunks: [
-          { zh: "我", py: "Wǒ", mean: "私は" },
-          { zh: "要", py: "yào", mean: "欲しい・注文する" },
-          { zh: "这个", py: "zhège", mean: "これを" }
-        ],
-        grammar: "買い物や注文で「〜をください（〜にします）」と言うときは、動詞「要（欲しい・必要とする）」を使います。メニューを指さしながら「我要这个（これをください）」と言えば完璧に通じます。"
-      },
-      {
-        id: 29,
-        category: "travel",
-        jp: "お会計をお願いします",
-        zh: "请结账",
-        pinyin: "Qǐng jiézhàng",
-        slotNote: null,
-        chunks: [
-          { zh: "请", py: "Qǐng", mean: "お願いします" },
-          { zh: "结账", py: "jiézhàng", mean: "会計する（精算する）" }
-        ],
-        grammar: "丁寧な依頼を表す「请（お願いします）」の後ろに、動詞「结账（会計をする）」を置くだけのシンプルで実用的なフレーズです。「服务员，结账！（店員さん、お会計！）」のように使います。"
-      },
-      {
-        id: 30,
-        category: "travel",
-        jp: "中国語を教えていただけますか？",
-        zh: "可以请您教我中文吗？",
-        pinyin: "Kěyǐ qǐng nín jiāo wǒ Zhōngwén ma?",
-        slotNote: "◯◯ ＝ 中国語を教える（教我中文）",
-        chunks: [
-          { zh: "可以", py: "Kěyǐ", mean: "〜できますか" },
-          { zh: "请", py: "qǐng", mean: "お願いする" },
-          { zh: "您", py: "nín", mean: "あなたに（敬称）" },
-          { zh: "教", py: "jiāo", mean: "教えることを" },
-          { zh: "我", py: "wǒ", mean: "私に" },
-          { zh: "中文", py: "Zhōngwén", mean: "中国語を", isSlot: true },
-          { zh: "吗？", py: "ma?", mean: "〜でしょうか？" }
-        ],
-        grammar: "「可以请您 ＋ [してほしいこと] ＋ 吗？」は「〜していただけますか？」という非常に丁寧な依頼の型です。「您（nín）」は「你」の敬語です。「教（教える）＋ 我（私に）＋ 中文（中国語を）」のように、動詞の後ろに「人＋モノ」の順で置きます。"
+        step: 16, level: "advanced",
+        title: "過去の焦点を強調する「是〜的」構文",
+        formula: "[主語] ＋ (是) ＋ [いつ・どこで・どうやって・誰と] ＋ [動詞] ＋ 的",
+        summary: "すでに起きた出来事について<strong>「いつ・どこで・どんな手段で」</strong>行ったのかをピンポイントで説明・質問するときに使う重要構文です。",
+        examples: [
+          {
+            zh: "我是坐飞机来中国的。", py: "Wǒ shì zuò fēijī lái Zhōngguó de.", jp: "私は飛行機に乗って中国に来ました。",
+            chunks: [{ zh: "我是", py: "Wǒ shì", mean: "私は〜なのだ" }, { zh: "坐飞机", py: "zuò fēijī", mean: "飛行機に乗って" }, { zh: "来中国的。", py: "lái Zhōngguó de.", mean: "中国に来た" }]
+          },
+          {
+            zh: "你们是在哪里认识的？", py: "Nǐmen shì zài nǎlǐ rènshi de?", jp: "あなたたちはどこで知り合ったのですか？",
+            chunks: [{ zh: "你们", py: "Nǐmen", mean: "あなたたちは" }, { zh: "是", py: "shì", mean: "〜なのか" }, { zh: "在哪里", py: "zài nǎlǐ", mean: "どこで" }, { zh: "认识的？", py: "rènshi de?", mean: "知り合ったの？" }]
+          }
+        ]
       }
     ];
 
     // =========================================================================
-    // 2. Application State & Persistence
+    // 3. 500 ESSENTIAL CHINESE VOCABULARY WORDS (COMPLETE, NON-TRUNCATED)
     // =========================================================================
-    const STORAGE_KEY = 'zh_shadowing_master_v1';
+    // Compact tuple format: [zh, py, jp, pos, category, exZh, exPy, exJp]
+    const RAW_VOCAB_500 = [
+      // --- 1. 代名詞・人・家族 (50語) ---
+      ["我","wǒ","私・僕","代名詞","代名詞・人","我是日本人。","Wǒ shì Rìběnrén.","私は日本人です。"],
+      ["你","nǐ","あなた","代名詞","代名詞・人","你好吗？","Nǐ hǎo ma?","元気ですか？"],
+      ["您","nín","あなた（敬称）","代名詞","代名詞・人","您好，请进。","Nín hǎo, qǐng jìn.","こんにちは、どうぞお入りください。"],
+      ["他","tā","彼","代名詞","代名詞・人","他是我的朋友。","Tā shì wǒ de péngyou.","彼は私の友達です。"],
+      ["她","tā","彼女","代名詞","代名詞・人","她是中文老师。","Tā shì Zhōngwén lǎoshī.","彼女は中国語の先生です。"],
+      ["它","tā","それ（動物・物）","代名詞","代名詞・人","它是一只小猫。","Tā shì yī zhī xiǎomāo.","それは子猫です。"],
+      ["我们","wǒmen","私たち","代名詞","代名詞・人","我们一起去吧。","Wǒmen yīqǐ qù ba.","一緒に行きましょう。"],
+      ["你们","nǐmen","あなたたち","代名詞","代名詞・人","你们好！","Nǐmen hǎo!","皆さんこんにちは！"],
+      ["他们","tāmen","彼ら・彼女ら","代名詞","代名詞・人","他们都在教室里。","Tāmen dōu zài jiàoshì lǐ.","彼らはみんな教室にいます。"],
+      ["大家","dàjiā","みんな・皆さん","代名詞","代名詞・人","大家好！","Dàjiā hǎo!","皆さんこんにちは！"],
+      ["自己","zìjǐ","自分自身","代名詞","代名詞・人","我自己做饭。","Wǒ zìjǐ zuòfàn.","私は自分で料理をします。"],
+      ["别人","biérén","他人・ほかの人","代名詞","代名詞・人","不要打扰别人。","Bùyào dǎrǎo biérén.","他人の邪魔をしないでください。"],
+      ["这","zhè","これ・この","代名詞","代名詞・人","这是我的书。","Zhè shì wǒ de shū.","これは私の本です。"],
+      ["那","nà","あれ・あの","代名詞","代名詞・人","那是什么？","Nà shì shénme?","あれは何ですか？"],
+      ["这里","zhèlǐ","ここ","代名詞","代名詞・人","这里很安静。","Zhèlǐ hěn ānjìng.","ここはとても静かです。"],
+      ["那里","nàlǐ","あそこ・そこ","代名詞","代名詞・人","银行在那里。","Yínháng zài nàlǐ.","銀行はあそこにあります。"],
+      ["人","rén","人・人間","名詞","代名詞・人","这里人很多。","Zhèlǐ rén hěn duō.","ここは人が多いです。"],
+      ["男人","nánrén","男性","名詞","代名詞・人","那个男人是谁？","Nàge nánrén shì shéi?","あの男性は誰ですか？"],
+      ["女人","nǚrén","女性","名詞","代名詞・人","她是一个聪明的女人。","Tā shì yī gè cōngming de nǚrén.","彼女は賢い女性です。"],
+      ["孩子","háizi","子ども","名詞","代名詞・人","孩子们在公园玩。","Háizimen zài gōngyuán wán.","子どもたちは公園で遊んでいます。"],
+      ["爸爸","bàba","お父さん","名詞","代名詞・人","我爸爸喜欢喝茶。","Wǒ bàba xǐhuān hē chá.","私の父はお茶を飲むのが好きです。"],
+      ["妈妈","māma","お母さん","名詞","代名詞・人","妈妈做的菜很好吃。","Māma zuò de cài hěn hǎochī.","母が作る料理はとても美味しいです。"],
+      ["哥哥","gēge","お兄さん","名詞","代名詞・人","我哥哥在北京工作。","Wǒ gēge zài Běijīng gōngzuò.","私の兄は北京で働いています。"],
+      ["姐姐","jiějie","お姉さん","名詞","代名詞・人","姐姐比我大三岁。","Jiějie bǐ wǒ dà sān suì.","姉は私より3歳年上です。"],
+      ["弟弟","dìdi","弟","名詞","代名詞・人","我弟弟是大学生。","Wǒ dìdi shì dàxuéshēng.","私の弟は大学生です。"],
+      ["妹妹","mèimei","妹","名詞","代名詞・人","妹妹很喜欢唱歌。","Mèimei hěn xǐhuān chànggē.","妹は歌うことが大好きです。"],
+      ["爷爷","yéye","おじいさん（父方）","名詞","代名詞・人","爷爷每天早上散步。","Yéye měitiān zǎoshang sànbù.","祖父は毎朝散歩します。"],
+      ["奶奶","nǎinai","おばあさん（父方）","名詞","代名詞・人","奶奶今年八十岁了。","Nǎinai jīnnián bāshí suì le.","祖母は今年80歳になりました。"],
+      ["家人","jiārén","家族","名詞","代名詞・人","周末我和家人吃饭。","Zhōumò wǒ hé jiārén chīfàn.","週末は家族と食事をします。"],
+      ["家庭","jiātíng","家庭","名詞","代名詞・人","他有一个幸福的家庭。","Tā yǒu yī gè xìngfú de jiātíng.","彼には幸せな家庭があります。"],
+      ["丈夫","zhàngfu","夫","名詞","代名詞・人","她丈夫是医生。","Tā zhàngfu shì yīshēng.","彼女の夫は医者です。"],
+      ["妻子","qīzi","妻","名詞","代名詞・人","我妻子会说中文。","Wǒ qīzi huì shuō Zhōngwén.","私の妻は中国語を話せます。"],
+      ["儿子","érzi","息子","名詞","代名詞・人","他儿子今年五岁。","Tā érzi jīnnián wǔ suì.","彼の息子は今年5歳です。"],
+      ["女儿","nǚ'ér","娘","名詞","代名詞・人","我女儿喜欢画画。","Wǒ nǚ'ér xǐhuān huàhuà.","私の娘は絵を描くのが好きです。"],
+      ["朋友","péngyou","友達","名詞","代名詞・人","我有很多中国朋友。","Wǒ yǒu hěn duō Zhōngguó péngyou.","私には中国の友達がたくさんいます。"],
+      ["同学","tóngxué","同級生・クラスメイト","名詞","代名詞・人","他是我的大学同学。","Tā shì wǒ de dàxué tóngxué.","彼は私の大学の同級生です。"],
+      ["同事","tóngshì","同僚","名詞","代名詞・人","同事们都很热情。","Tóngshìmen dōu hěn rèqíng.","同僚たちはみんな親切です。"],
+      ["老师","lǎoshī","先生・教師","名詞","代名詞・人","王老师教我们中文。","Wáng lǎoshī jiāo wǒmen Zhōngwén.","王先生が私たちに中国語を教えています。"],
+      ["学生","xuésheng","学生・生徒","名詞","代名詞・人","班里有二十个学生。","Bān lǐ yǒu èrshí gè xuésheng.","クラスに20人の学生がいます。"],
+      ["医生","yīshēng","医者","名詞","代名詞・人","生病了要去看医生。","Shēngbìng le yào qù kàn yīshēng.","病気になったら医者に診てもらうべきです。"],
+      ["护士","hùshi","看護師","名詞","代名詞・人","护士很细心地照顾病人。","Hùshi hěn xìxīn de zhàogù bìngrén.","看護師はとても丁寧に患者の世話をします。"],
+      ["服务员","fúwùyuán","店員・ウェイター","名詞","代名詞・人","服务员，请给我菜单。","Fúwùyuán, qǐng gěi wǒ càidān.","店員さん、メニューをください。"],
+      ["司机","sījī","運転手","名詞","代名詞・人","出租车司机很友好。","Chūzūchē sījī hěn yǒuhǎo.","タクシーの運転手はとても友好的です。"],
+      ["客人","kèrén","客・ゲスト","名詞","代名詞・人","今天家里有客人来。","Jīntiān jiā lǐ yǒu kèrén lái.","今日は家にお客さんが来ます。"],
+      ["先生","xiānsheng","〜さん（男性）・夫","名詞","代名詞・人","李先生在办公室。","Lǐ xiānsheng zài bàngōngshì.","李さんはオフィスにいます。"],
+      ["小姐","xiǎojiě","お嬢さん・〜さん（女性）","名詞","代名詞・人","请问，张小姐在吗？","Qǐngwèn, Zhāng xiǎojiě zài ma?","すみません、張さんはいらっしゃいますか？"],
+      ["老板","lǎobǎn","社長・店主","名詞","代名詞・人","这家店的老板人很好。","Zhè jiā diàn de lǎobǎn rén hěn hǎo.","この店の店主はとてもいい人です。"],
+      ["经理","jīnglǐ","マネージャー・部長","名詞","代名詞・人","他是销售部的经理。","Tā shì xiāoshòubù de jīnglǐ.","彼は営業部の部長です。"],
+      ["外国人","wàiguórén","外国人","名詞","代名詞・人","上海有很多外国人。","Shànghǎi yǒu hěn duō wàiguórén.","上海には外国人がたくさんいます。"],
+      ["邻居","línjū","隣人・ご近所さん","名詞","代名詞・人","我们的邻居很和善。","Wǒmen de línjū hěn héshàn.","私たちの隣人はとても穏やかで親切です。"],
+
+      // --- 2. 動詞：基本動作 (60語) ---
+      ["是","shì","〜である（＝）","動詞","動詞：基本動作","我是学生。","Wǒ shì xuésheng.","私は学生です。"],
+      ["有","yǒu","ある・持っている","動詞","動詞：基本動作","我有时间。","Wǒ yǒu shíjiān.","私は時間があります。"],
+      ["在","zài","〜にいる・〜にある","動詞","動詞：基本動作","我在家。","Wǒ zài jiā.","私は家にいます。"],
+      ["做","zuò","する・作る","動詞","動詞：基本動作","你在做什么？","Nǐ zài zuò shénme?","何をしていますか？"],
+      ["吃","chī","食べる","動詞","動詞：基本動作","我喜欢吃饺子。","Wǒ xǐhuān chī jiǎozi.","私は餃子を食べるのが好きです。"],
+      ["喝","hē","飲む","動詞","動詞：基本動作","你想喝点什么？","Nǐ xiǎng hē diǎn shénme?","何か飲みたいですか？"],
+      ["看","kàn","見る・読む・診る","動詞","動詞：基本動作","我每天晚上看电视。","Wǒ měitiān wǎnshang kàn diànshì.","私は毎晩テレビを見ます。"],
+      ["听","tīng","聞く・聴く","動詞","動詞：基本動作","我喜欢听中文歌。","Wǒ xǐhuān tīng Zhōngwén gē.","私は中国の歌を聴くのが好きです。"],
+      ["说","shuō","話す・言う","動詞","動詞：基本動作","请慢慢说。","Qǐng mànmàn shuō.","ゆっくり話してください。"],
+      ["读","dú","読む・音読する","動詞","動詞：基本動作","每天大声读中文。","Měitiān dàshēng dú Zhōngwén.","毎日大きな声で中国語を音読します。"],
+      ["写","xiě","書く","動詞","動詞：基本動作","我会写汉字。","Wǒ huì xiě Hànzì.","私は漢字が書けます。"],
+      ["学","xué","学ぶ・習う","動詞","動詞：基本動作","我在学中文。","Wǒ zài xué Zhōngwén.","私は中国語を学んでいます。"],
+      ["学习","xuéxí","勉強する","動詞","動詞：基本動作","我们要努力学习。","Wǒmen yào nǔlì xuéxí.","私たちは一生懸命勉強しなければなりません。"],
+      ["工作","gōngzuò","働く・仕事をする","動詞","動詞：基本動作","他在一家日本公司工作。","Tā zài yī jiā Rìběn gōngsī gōngzuò.","彼は日本の会社で働いています。"],
+      ["买","mǎi","買う","動詞","動詞：基本動作","我想买一件衣服。","Wǒ xiǎng mǎi yī jiàn yīfu.","服を1着買いたいです。"],
+      ["卖","mài","売る","動詞","動詞：基本動作","这家店卖水果。","Zhè jiā diàn mài shuǐguǒ.","この店は果物を売っています。"],
+      ["给","gěi","あげる・渡す・〜に","動詞","動詞：基本動作","请给我一杯水。","Qǐng gěi wǒ yī bēi shuǐ.","私に水を1杯ください。"],
+      ["送","sòng","送る・贈る・見送る","動詞","動詞：基本動作","我送你去机场。","Wǒ sòng nǐ qù jīchǎng.","空港までお送りします。"],
+      ["拿","ná","持つ・手に取る","動詞","動詞：基本動作","请拿好你的行李。","Qǐng náhǎo nǐ de xíngli.","お荷物をしっかり持ってください。"],
+      ["带","dài","携帯する・連れて行く","動詞","動詞：基本動作","出门别忘了带伞。","Chūmén bié wàng le dài sǎn.","外出時は傘を持つのを忘れないで。"],
+      ["放","fàng","置く・入れる・放す","動詞","動詞：基本動作","把书放在桌子上。","Bǎ shū fàng zài zhuōzi shàng.","本を机の上に置いてください。"],
+      ["开","kāi","開ける・運転する・つける","動詞","動詞：基本動作","请开门。","Qǐng kāimén.","ドアを開けてください。"],
+      ["关","guān","閉める・消す","動詞","動詞：基本動作","睡觉前请关灯。","Shuìjiào qián qǐng guāndēng.","寝る前に電気を消してください。"],
+      ["坐","zuò","座る・（乗り物に）乗る","動詞","動詞：基本動作","请坐这里。","Qǐng zuò zhèlǐ.","どうぞここに座ってください。"],
+      ["站","zhàn","立つ","動詞","動詞：基本動作","请站起来。","Qǐng zhàn qǐlái.","立ち上がってください。"],
+      ["睡","shuì","眠る","動詞","動詞：基本動作","我昨晚睡得很好。","Wǒ zuówǎn shuì de hěn hǎo.","昨晩はよく眠れました。"],
+      ["睡觉","shuìjiào","寝る・就寝する","動詞","動詞：基本動作","我每天十一点睡觉。","Wǒ měitiān shíyī diǎn shuìjiào.","私は毎日11時に寝ます。"],
+      ["起床","qǐchuáng","起床する・起きる","動詞","動詞：基本動作","你早上几点起床？","Nǐ zǎoshang jǐ diǎn qǐchuáng?","朝何時に起きますか？"],
+      ["洗","xǐ","洗う","動詞","動詞：基本動作","饭前要洗手。","Fàn qián yào xǐshǒu.","食事の前に手を洗わなければなりません。"],
+      ["穿","chuān","着る・履く","動詞","動詞：基本動作","今天很冷，多穿点衣服。","Jīntiān hěn lěng, duō chuān diǎn yīfu.","今日は寒いので服を多めに着てください。"],
+      ["脱","tuō","脱ぐ","動詞","動詞：基本動作","进屋请脱鞋。","Jìn wū qǐng tuō xié.","部屋に入るときは靴を脱いでください。"],
+      ["用","yòng","使う・用いる","動詞","動詞：基本動作","中国人用筷子吃饭。","Zhōngguórén yòng kuàizi chīfàn.","中国人は箸を使って食事をします。"],
+      ["找","zhǎo","探す・見つける・お釣り","動詞","動詞：基本動作","我在找我的钥匙。","Wǒ zài zhǎo wǒ de yàoshi.","私は鍵を探しています。"],
+      ["问","wèn","尋ねる・質問する","動詞","動詞：基本動作","不懂就问老师。","Bù dǒng jiù wèn lǎoshī.","わからなければ先生に聞きましょう。"],
+      ["回答","huídá","答える・返事をする","動詞","動詞：基本動作","请回答这个问题。","Qǐng huídá zhège wèntí.","この質問に答えてください。"],
+      ["叫","jiào","呼ぶ・〜という名前だ","動詞","動詞：基本動作","你叫什么名字？","Nǐ jiào shénme míngzi?","お名前は何ですか？"],
+      ["笑","xiào","笑う","動詞","動詞：基本動作","她笑得很开心。","Tā xiào de hěn kāixīn.","彼女はとても楽しそうに笑っています。"],
+      ["哭","kū","泣く","動詞","動詞：基本動作","小宝宝哭了。","Xiǎo bǎobao kū le.","赤ちゃんが泣きました。"],
+      ["玩","wán","遊ぶ","動詞","動詞：基本動作","周末我们去公园玩吧。","Zhōumò wǒmen qù gōngyuán wán ba.","週末は公園に遊びに行きましょう。"],
+      ["唱","chàng","歌う","動詞","動詞：基本動作","她唱歌唱得真好听。","Tā chànggē chàng de zhēn hǎotīng.","彼女は歌が本当に上手です。"],
+      ["跳","tiào","跳ぶ・踊る","動詞","動詞：基本動作","孩子们在跳舞。","Háizimen zài tiàowǔ.","子どもたちが踊っています。"],
+      ["画","huà","描く","動詞","動詞：基本動作","他画了一幅画。","Tā huà le yī fú huà.","彼は絵を1枚描きました。"],
+      ["打","dǎ","打つ・する（球技・電話）","動詞","動詞：基本動作","我下午去打篮球。","Wǒ xiàwǔ qù dǎ lánqiú.","私は午後バスケットボールをしに行きます。"],
+      ["踢","tī","蹴る","動詞","動詞：基本動作","弟弟喜欢踢足球。","Dìdi xǐhuān tī zúqiú.","弟はサッカーをするのが好きです。"],
+      ["帮","bāng","手伝う・助ける","動詞","動詞：基本動作","你能帮我一下吗？","Nǐ néng bāng wǒ yīxià ma?","ちょっと手伝ってもらえますか？"],
+      ["帮助","bāngzhù","援助する・助ける","動詞","動詞：基本動作","谢谢你的帮助。","Xièxie nǐ de bāngzhù.","あなたの助けに感謝します。"],
+      ["教","jiāo","教える","動詞","動詞：基本動作","他教我怎么用筷子。","Tā jiāo wǒ zěnme yòng kuàizi.","彼は私に箸の使い方を教えてくれました。"],
+      ["练习","liànxí","練習する","動詞","動詞：基本動作","学习语言需要多练习。","Xuéxí yǔyán xūyào duō liànxí.","言語を学ぶにはたくさん練習する必要があります。"],
+      ["准备","zhǔnbèi","準備する","動詞","動詞：基本動作","我正在准备明天的会议。","Wǒ zhèngzài zhǔnbèi míngtiān de huìyì.","私は明日の会議の準備をしています。"],
+      ["开始","kāishǐ","始まる・始める","動詞","動詞：基本動作","电影八点开始。","Diànyǐng bā diǎn kāishǐ.","映画は8時に始まります。"],
+      ["结束","jiéshù","終わる・終了する","動詞","動詞：基本動作","会议已经结束了。","Huìyì yǐjīng jiéshù le.","会議はすでに終わりました。"],
+      ["完成","wánchéng","完成する・やり遂げる","動詞","動詞：基本動作","我按时完成了任务。","Wǒ ànshí wánchéng le rènwu.","私は時間通りに任務を完了しました。"],
+      ["休息","xiūxi","休憩する・休む","動詞","動詞：基本動作","累了就休息一会儿吧。","Lèi le jiù xiūxi yīhuìr ba.","疲れたら少し休みましょう。"],
+      ["运动","yùndòng","運動する","動詞","動詞：基本動作","每天运动对身体好。","Měitiān yùndòng duì shēntǐ hǎo.","毎日運動することは体に良いです。"],
+      ["游泳","yóuyǒng","泳ぐ・水泳する","動詞","動詞：基本動作","夏天我经常去游泳。","Xiàtiān wǒ jīngcháng qù yóuyǒng.","夏はよく泳ぎに行きます。"],
+      ["跑步","pǎobù","ジョギングする・走る","動詞","動詞：基本動作","他每天早上跑步。","Tā měitiān zǎoshang pǎobù.","彼は毎朝ジョギングします。"],
+      ["拍照","pāizhào","写真を撮る","動詞","動詞：基本動作","我们在这里拍照吧。","Wǒmen zài zhèlǐ pāizhào ba.","ここで写真を撮りましょう。"],
+      ["点菜","diǎncài","料理を注文する","動詞","動詞：基本動作","我们可以点菜了吗？","Wǒmen kěyǐ diǎncài le ma?","料理を注文してもいいですか？"],
+      ["结账","jiézhàng","会計する","動詞","動詞：基本動作","服务员，结账。","Fúwùyuán, jiézhàng.","店員さん、お会計をお願いします。"],
+      ["付钱","fùqián","お金を払う","動詞","動詞：基本動作","可以用手机付钱吗？","Kěyǐ yòng shǒujī fùqián ma?","スマホでお金を払えますか？"],
+
+      // --- 3. 動詞：移動・思考・感情 (60語) ---
+      ["去","qù","行く","動詞","動詞：移動・思考","我想去中国。","Wǒ xiǎng qù Zhōngguó.","私は中国に行きたいです。"],
+      ["来","lái","来る","動詞","動詞：移動・思考","欢迎你来日本。","Huānyíng nǐ lái Rìběn.","日本へようこそお越しください。"],
+      ["回","huí","帰る・戻る","動詞","動詞：移動・思考","我六点回家。","Wǒ liù diǎn huíjiā.","私は6時に家に帰ります。"],
+      ["走","zǒu","歩く・行く・立ち去る","動詞","動詞：移動・思考","我们走吧。","Wǒmen zǒu ba.","行きましょう。"],
+      ["跑","pǎo","走る","動詞","動詞：移動・思考","他跑得很快。","Tā pǎo de hěn kuài.","彼は走るのがとても速いです。"],
+      ["进","jìn","入る","動詞","動詞：移動・思考","请进！","Qǐng jìn!","どうぞお入りください！"],
+      ["出","chū","出る","動詞","動詞：移動・思考","他出去了。","Tā chūqù le.","彼は外出しました。"],
+      ["上","shàng","上がる・乗る・行く","動詞","動詞：移動・思考","请上车。","Qǐng shàngchē.","車に乗ってください。"],
+      ["下","xià","降りる・下る","動詞","動詞：移動・思考","下一站我要下车。","Xià yī zhàn wǒ yào xiàchē.","次の駅で降ります。"],
+      ["到","dào","到着する・〜まで","動詞","動詞：移動・思考","我到了北京。","Wǒ dào le Běijīng.","私は北京に到着しました。"],
+      ["过","guo","過ごす・渡る・〜したことがある","動詞","動詞：移動・思考","过马路要小心。","Guò mǎlù yào xiǎoxīn.","道路を渡るときは気をつけて。"],
+      ["住","zhù","住む・泊まる","動詞","動詞：移動・思考","你住在哪里？","Nǐ zhù zài nǎlǐ?","どこに住んでいますか？"],
+      ["离开","líkāi","離れる・出発する","動詞","動詞：移動・思考","火车八点离开车站。","Huǒchē bā diǎn líkāi chēzhàn.","列車は8時に駅を出発します。"],
+      ["旅游","lǚyóu","旅行する","動詞","動詞：移動・思考","我喜欢去国外旅游。","Wǒ xǐhuān qù guówài lǚyóu.","私は海外旅行に行くのが好きです。"],
+      ["出发","chūfā","出発する","動詞","動詞：移動・思考","我们明天早上出发。","Wǒmen míngtiān zǎoshang chūfā.","私たちは明日の朝出発します。"],
+      ["散步","sànbù","散歩する","動詞","動詞：移動・思考","晚饭后我喜欢散步。","Wǎnfàn hòu wǒ xǐhuān sànbù.","夕食後に散歩するのが好きです。"],
+      ["想","xiǎng","思う・考える・〜したい","動詞","動詞：移動・思考","我想喝咖啡。","Wǒ xiǎng hē kāfēi.","コーヒーが飲みたいです。"],
+      ["觉得","juéde","〜だと思う・感じる","動詞","動詞：移動・思考","我觉得中文很有意思。","Wǒ juéde Zhōngwén hěn yǒuyìsi.","中国語はとても面白いと思います。"],
+      ["认为","rènwéi","〜と考える（意見）","動詞","動詞：移動・思考","我认为这个主意不错。","Wǒ rènwéi zhège zhǔyi bùcuò.","このアイデアは悪くないと思います。"],
+      ["知道","zhīdào","知っている・わかる","動詞","動詞：移動・思考","我知道他的名字。","Wǒ zhīdào tā de míngzi.","私は彼の名前を知っています。"],
+      ["认识","rènshi","知り合う・見知っている","動詞","動詞：移動・思考","很高兴认识你。","Hěn gāoxìng rènshi nǐ.","お知り合いになれて嬉しいです。"],
+      ["懂","dǒng","理解する・わかる","動詞","動詞：移動・思考","我听懂了。","Wǒ tīngdǒng le.","聞いて理解できました。"],
+      ["明白","míngbai","はっきりわかる・理解する","動詞","動詞：移動・思考","你明白我的意思吗？","Nǐ míngbai wǒ de yìsi ma?","私の言いたいことがわかりますか？"],
+      ["记得","jìde","覚えている","動詞","動詞：移動・思考","我还记得那件事。","Wǒ hái jìde nà jiàn shì.","私はまだあの出来事を覚えています。"],
+      ["忘记","wàngjì","忘れる","動詞","動詞：移動・思考","别忘记带手机。","Bié wàngjì dài shǒujī.","スマホを持つのを忘れないで。"],
+      ["喜欢","xǐhuān","好きだ・好む","動詞","動詞：移動・思考","我喜欢中国文化。","Wǒ xǐhuān Zhōngguó wénhuà.","私は中国文化が好きです。"],
+      ["爱","ài","愛する・大好きだ","動詞","動詞：移動・思考","我爱我的家人。","Wǒ ài wǒ de jiārén.","私は家族を愛しています。"],
+      ["希望","xīwàng","希望する・望む","動詞","動詞：移動・思考","我希望明天是晴天。","Wǒ xīwàng míngtiān shì qíngtiān.","明日が晴れであることを願っています。"],
+      ["需要","xūyào","必要とする","動詞","動詞：移動・思考","你需要帮忙吗？","Nǐ xūyào bāngmáng ma?","手伝いが必要ですか？"],
+      ["要","yào","欲しい・〜するつもりだ","動詞","動詞：移動・思考","我要这个。","Wǒ yào zhège.","これをください。"],
+      ["会","huì","〜できる（習得）・〜だろう","助動詞","動詞：移動・思考","我会说一点中文。","Wǒ huì shuō yīdiǎn Zhōngwén.","少し中国語を話せます。"],
+      ["能","néng","〜できる（能力・条件）","助動詞","動詞：移動・思考","你明天能来吗？","Nǐ míngtiān néng lái ma?","明日来られますか？"],
+      ["可以","kěyǐ","〜してもよい（許可）","助動詞","動詞：移動・思考","我可以坐这里吗？","Wǒ kěyǐ zuò zhèlǐ ma?","ここに座ってもいいですか？"],
+      ["应该","yīnggāi","〜すべきだ・〜のはずだ","助動詞","動詞：移動・思考","我们应该早点出发。","Wǒmen yīnggāi zǎodiǎn chūfā.","早めに出発すべきです。"],
+      ["必须","bìxū","必ず〜しなければならない","助動詞","動詞：移動・思考","去中国必须办签证。","Qù Zhōngguó bìxū bàn qiānzhèng.","中国へ行くには必ずビザを取る必要があります。"],
+      ["愿意","yuànyì","喜んで〜する・望む","助動詞","動詞：移動・思考","我很愿意帮助你。","Wǒ hěn yuànyì bāngzhù nǐ.","喜んであなたをお手伝いします。"],
+      ["害怕","hàipà","怖がる・恐れる","動詞","動詞：移動・思考","她有点害怕坐飞机。","Tā yǒudiǎn hàipà zuò fēijī.","彼女は飛行機に乗るのが少し怖いです。"],
+      ["担心","dānxīn","心配する","動詞","動詞：移動・思考","别担心，一切都会好的。","Bié dānxīn, yīqiè dūhuì hǎo de.","心配しないで、すべてうまくいきますよ。"],
+      ["相信","xiāngxìn","信じる","動詞","動詞：移動・思考","我相信你一定能成功。","Wǒ xiāngxìn nǐ yīdìng néng chénggōng.","あなたはきっと成功すると信じています。"],
+      ["决定","juédìng","決定する・決める","動詞","動詞：移動・思考","我决定明年去留学。","Wǒ juédìng míngnián qù liúxué.","来年留学に行くことに決めました。"],
+      ["选择","xuǎnzé","選ぶ・選択する","動詞","動詞：移動・思考","你可以自己选择。","Nǐ kěyǐ zìjǐ xuǎnzé.","自分で選んでいいですよ。"],
+      ["介绍","jièshào","紹介する","動詞","動詞：移動・思考","我来介绍一下自己。","Wǒ lái jièshào yīxià zìjǐ.","自己紹介をさせていただきます。"],
+      ["见面","jiànmiàn","会う・対面する","動詞","動詞：移動・思考","我们周末见面吧。","Wǒmen zhōumò jiànmiàn ba.","週末に会いましょう。"],
+      ["聊天","liáotiān","おしゃべりする","動詞","動詞：移動・思考","我们经常用微信聊天。","Wǒmen jīngcháng yòng Wēixìn liáotiān.","私たちはよくWeChatでおしゃべりします。"],
+      ["告诉","gàosu","教える・告げる","動詞","動詞：移動・思考","请告诉我你的电话号码。","Qǐng gàosu wǒ nǐ de diànhuà hàomǎ.","あなたの電話番号を教えてください。"],
+      ["通知","tōngzhī","通知する・知らせる","動詞","動詞：移動・思考","有消息我会通知你。","Yǒu xiāoxi wǒ huì tōngzhī nǐ.","知らせが入ったら連絡します。"],
+      ["解释","jiěshì","説明する・解釈する","動詞","動詞：移動・思考","请再解释一遍。","Qǐng zài jiěshì yī biàn.","もう一度説明してください。"],
+      ["同意","tóngyì","同意する・賛成する","動詞","動詞：移動・思考","我同意你的看法。","Wǒ tóngyì nǐ de kànfǎ.","あなたの意見に賛成です。"],
+      ["反对","fǎnduì","反対する","動詞","動詞：移動・思考","没有人反对这个计划。","Méiyǒu rén fǎnduì zhège jìhuà.","この計画に反対する人はいません。"],
+      ["改变","gǎibiàn","変える・変わる","動詞","動詞：移動・思考","科技改变了我们的生活。","Kējì gǎibiàn le wǒmen de shēnghuó.","科学技術は私たちの生活を変えました。"],
+      ["提高","tígāo","高める・向上する","動詞","動詞：移動・思考","多听多说能提高汉语水平。","Duō tīng duō shuō néng tígāo Hànyǔ shuǐpíng.","たくさん聞き話すことで中国語レベルが上がります。"],
+      ["增加","zēngjiā","増える・増やす","動詞","動詞：移動・思考","最近游客增加了很多。","Zuìjìn yóukè zēngjiā le hěn duō.","最近観光客がとても増えました。"],
+      ["减少","jiǎnshǎo","減る・減らす","動詞","動詞：移動・思考","我们要减少浪费。","Wǒmen yào jiǎnshǎo làngfèi.","無駄を減らさなければなりません。"],
+      ["出现","chūxiàn","現れる・出現する","動詞","動詞：移動・思考","天空中出现了彩虹。","Tiānkōng zhōng chūxiàn le cǎihóng.","空に虹が現れました。"],
+      ["发现","fāxiàn","発見する・気づく","動詞","動詞：移動・思考","我发现了一家好店。","Wǒ fāxiàn le yī jiā hǎo diàn.","良いお店を1軒見つけました。"],
+      ["解决","jiějué","解決する","動詞","動詞：移動・思考","这个问题已经解决了。","Zhège wèntí yǐjīng jiějué le.","この問題はすでに解決しました。"],
+      ["参加","cānjiā","参加する","動詞","動詞：移動・思考","我想参加汉语演讲比赛。","Wǒ xiǎng cānjiā Hànyǔ yǎnjiǎng bǐsài.","中国語スピーチコンテストに参加したいです。"],
+      ["检查","jiǎnchá","検査する・チェックする","動詞","動詞：移動・思考","请仔细检查一下护照。","Qǐng zǐxì jiǎnchá yīxià hùzhào.","パスポートを詳しく確認してください。"],
+      ["照顾","zhàogù","世話をする・配慮する","動詞","動詞：移動・思考","请照顾好自己。","Qǐng zhàogù hǎo zìjǐ.","お体を大切にしてください。"],
+      ["感谢","gǎnxiè","感謝する","動詞","動詞：移動・思考","非常感谢你的热情招待。","Fēicháng gǎnxiè nǐ de rèqíng zhāodài.","温かいおもてなしに深く感謝します。"],
+
+      // --- 4. 名詞：時間・数字・曜日 (55語) ---
+      ["今天","jīntiān","今日","名詞","名詞：時間・数字","今天天气很好。","Jīntiān tiānqì hěn hǎo.","今日は天気がとても良いです。"],
+      ["明天","míngtiān","明日","名詞","名詞：時間・数字","明天见！","Míngtiān jiàn!","また明日！"],
+      ["昨天","zuótiān","昨日","名詞","名詞：時間・数字","昨天我去了上海。","Zuótiān wǒ qù le Shànghǎi.","昨日私は上海に行きました。"],
+      ["现在","xiànzài","今・現在","名詞","名詞：時間・数字","现在几点？","Xiànzài jǐ diǎn?","今何時ですか？"],
+      ["早上","zǎoshang","朝","名詞","名詞：時間・数字","早上好！","Zǎoshang hǎo!","おはようございます！"],
+      ["上午","shàngwǔ","午前","名詞","名詞：時間・数字","上午我有两节课。","Shàngwǔ wǒ yǒu liǎng jié kè.","午前は授業が2コマあります。"],
+      ["中午","zhōngwǔ","昼・正午","名詞","名詞：時間・数字","中午我们一起吃午饭吧。","Zhōngwǔ wǒmen yīqǐ chī wǔfàn ba.","昼に一緒に昼食を食べましょう。"],
+      ["下午","xiàwǔ","午後","名詞","名詞：時間・数字","下午三点我有时间。","Xiàwǔ sān diǎn wǒ yǒu shíjiān.","午後3時に時間があります。"],
+      ["晚上","wǎnshang","夜・晩","名詞","名詞：時間・数字","晚上好！","Wǎnshang hǎo!","こんばんは！"],
+      ["白天","báitiān","昼間・日中","名詞","名詞：時間・数字","白天工作，晚上学习。","Báitiān gōngzuò, wǎnshang xuéxí.","昼間は働き、夜は勉強します。"],
+      ["时间","shíjiān","時間","名詞","名詞：時間・数字","时间过得真快。","Shíjiān guò de zhēn kuài.","時間が過ぎるのは本当に早いですね。"],
+      ["时候","shíhou","時・〜のとき","名詞","名詞：時間・数字","你什么时候回来？","Nǐ shénme shíhou huílái?","いつ戻ってきますか？"],
+      ["小时","xiǎoshí","時間（期間）","名詞","名詞：時間・数字","从东京到北京要四个小时。","Cóng Dōngjīng dào Běijīng yào sì gè xiǎoshí.","東京から北京まで4時間かかります。"],
+      ["分钟","fēnzhōng","分（期間）","名詞","名詞：時間・数字","请等我五分钟。","Qǐng děng wǒ wǔ fēnzhōng.","5分待ってください。"],
+      ["点","diǎn","〜時","名詞","名詞：時間・数字","现在八点半。","Xiànzài bā diǎn bàn.","今8時半です。"],
+      ["半","bàn","半分・〜半","名詞","名詞：時間・数字","我学了半年中文。","Wǒ xué le bàn nián Zhōngwén.","半年中国語を学びました。"],
+      ["年","nián","年","名詞","名詞：時間・数字","明年我想去中国留学。","Míngnián wǒ xiǎng qù Zhōngguó liúxué.","来年私は中国へ留学に行きたいです。"],
+      ["今年","jīnnián","今年","名詞","名詞：時間・数字","今年是2026年。","Jīnnián shì èrlíng'èrliù nián.","今年は2026年です。"],
+      ["明年","míngnián","来年","名詞","名詞：時間・数字","明年见！","Míngnián jiàn!","また来年！"],
+      ["去年","qùnián","去年","名詞","名詞：時間・数字","去年我去过一次北京。","Qùnián wǒ qùguo yī cì Běijīng.","去年一度北京に行ったことがあります。"],
+      ["月","yuè","月・〜月","名詞","名詞：時間・数字","十月是北京最美的季节。","Shí yuè shì Běijīng zuì měi de jìjié.","10月は北京で最も美しい季節です。"],
+      ["日","rì","日（日付）","名詞","名詞：時間・数字","今天是五月一日。","Jīntiān shì wǔ yuè yī rì.","今日は5月1日です。"],
+      ["号","hào","〜日（口語の日付）・番号","名詞","名詞：時間・数字","你的生日是几月几号？","Nǐ de shēngrì shì jǐ yuè jǐ hào?","誕生日は何月何日ですか？"],
+      ["星期","xīngqī","週・曜日","名詞","名詞：時間・数字","今天星期几？","Jīntiān xīngqī jǐ?","今日は何曜日ですか？"],
+      ["周末","zhōumò","週末","名詞","名詞：時間・数字","周末愉快！","Zhōumò yúkuài!","良い週末を！"],
+      ["春天","chūntiān","春","名詞","名詞：時間・数字","春天花都开了。","Chūntiān huā dōu kāi le.","春になると花がみんな咲きます。"],
+      ["夏天","xiàtiān","夏","名詞","名詞：時間・数字","夏天很热。","Xiàtiān hěn rè.","夏はとても暑いです。"],
+      ["秋天","qiūtiān","秋","名詞","名詞：時間・数字","秋天的天气很凉爽。","Qiūtiān de tiānqì hěn liángshuǎng.","秋の天気はとても涼しくて快適です。"],
+      ["冬天","dōngtiān","冬","名詞","名詞：時間・数字","北京的冬天很冷。","Běijīng de dōngtiān hěn lěng.","北京の冬はとても寒いです。"],
+      ["季节","jìjié","季節","名詞","名詞：時間・数字","你最喜欢哪个季节？","Nǐ zuì xǐhuān nǎge jìjié?","どの季節が一番好きですか？"],
+      ["零","líng","0（ゼロ）","数詞","名詞：時間・数字","今天零下五度。","Jīntiān língxià wǔ dù.","今日は氷点下5度です。"],
+      ["一","yī","1","数詞","名詞：時間・数字","我要一杯茶。","Wǒ yào yī bēi chá.","お茶を1杯ください。"],
+      ["二","èr","2（数字・順序）","数詞","名詞：時間・数字","二月有二十八天。","Èr yuè yǒu èrshíbā tiān.","2月は28日あります。"],
+      ["两","liǎng","2（量詞の前）","数詞","名詞：時間・数字","我有两个姐姐。","Wǒ yǒu liǎng gè jiějie.","私には姉が2人います。"],
+      ["三","sān","3","数詞","名詞","名詞：時間・数字","三个人一起去。","Sān gè rén yīqǐ qù.","3人で一緒に行きます。"],
+      ["四","sì","4","数詞","名詞：時間・数字","一年有四个季节。","Yī nián yǒu sì gè jìjié.","1年には4つの季節があります。"],
+      ["五","wǔ","5","数詞","名詞：時間・数字","星期五晚上有空吗？","Xīngqīwǔ wǎnshang yǒukòng ma?","金曜の夜は空いていますか？"],
+      ["六","liù","6","数詞","名詞：時間・数字","六点钟下班。","Liù diǎnzhōng xiàbān.","6時に退勤します。"],
+      ["七","qī","7","数詞","名詞：時間・数字","一个星期有七天。","Yī gè xīngqī yǒu qī tiān.","1週間は7日あります。"],
+      ["八","bā","8","数詞","名詞：時間・数字","中国人喜欢数字八。","Zhōngguórén xǐhuān shùzì bā.","中国人は数字の8が好きです。"],
+      ["九","jiǔ","9","数詞","名詞：時間・数字","九月开学。","Jiǔ yuè kāixué.","9月に新学期が始まります。"],
+      ["十","shí","10","数詞","名詞：時間・数字","我有十本中文书。","Wǒ yǒu shí běn Zhōngwén shū.","中国語の本を10冊持っています。"],
+      ["百","bǎi","100","数詞","名詞：時間・数字","这件衣服两百块。","Zhè jiàn yīfu liǎng bǎi kuài.","この服は200元です。"],
+      ["千","qiān","1000","数詞","名詞：時間・数字","这部手机三千块钱。","Zhè bù shǒujī sān qiān kuài qián.","このスマホは3000元です。"],
+      ["万","wàn","1万","数詞","名詞：時間・数字","东京有一千多万人口。","Dōngjīng yǒu yī qiān duō wàn rénkǒu.","東京には1000万人以上の人口がいます。"],
+      ["第一","dì-yī","第1・一番目","数詞","名詞：時間・数字","这是我第一次来中国。","Zhè shì wǒ dì-yī cì lái Zhōngguó.","今回が初めての中国です。"],
+      ["以前","yǐqián","以前・〜の前","名詞","名詞：時間・数字","以前我不会说中文。","Yǐqián wǒ bù huì shuō Zhōngwén.","以前は中国語を話せませんでした。"],
+      ["以后","yǐhòu","以後・〜の後","名詞","名詞：時間・数字","下课以后我们去喝咖啡吧。","Xiàkè yǐhòu wǒmen qù hē kāfēi ba.","授業の後でコーヒーを飲みに行きましょう。"],
+      ["最近","zuìjìn","最近","名詞","名詞：時間・数字","你最近忙不忙？","Nǐ zuìjìn máng bu máng?","最近忙しいですか？"],
+      ["将来","jiānglái","将来・未来","名詞","名詞：時間・数字","你将来想做什么工作？","Nǐ jiānglái xiǎng zuò shénme gōngzuò?","将来どんな仕事をしたいですか？"],
+      ["过去","guòqù","過去","名詞","名詞：時間・数字","过去的事情就让它过去吧。","Guòqù de shìqing jiù ràng tā guòqù ba.","過去のことは過ぎ去らせましょう。"],
+      ["刚才","gāngcái","さっき・たった今","名詞","名詞：時間・数字","刚才谁给你打电话了？","Gāngcái shéi gěi nǐ dǎ diànhuà le?","さっき誰が電話をかけてきましたか？"],
+      ["生日","shēngrì","誕生日","名詞","名詞：時間・数字","祝你生日快乐！","Zhù nǐ shēngrì kuàilè!","お誕生日おめでとう！"],
+      ["节日","jiérì","祝日・お祭り","名詞","名詞：時間・数字","春节是中国最重要的节日。","Chūnjié shì Zhōngguó zuì zhòngyào de jiérì.","春節は中国で最も重要な祝日です。"],
+      ["历史","lìshǐ","歴史","名詞","名詞：時間・数字","中国有悠久的历史。","Zhōngguó yǒu yōujiǔ de lìshǐ.","中国には悠久の歴史があります。"],
+
+      // --- 5. 名詞：場所・自然・交通 (55語) ---
+      ["中国","Zhōngguó","中国","名詞","名詞：場所・交通","我想去中国旅行。","Wǒ xiǎng qù Zhōngguó lǚxíng.","中国へ旅行に行きたいです。"],
+      ["日本","Rìběn","日本","名詞","名詞：場所・交通","我来自日本东京。","Wǒ láizì Rìběn Dōngjīng.","私は日本の東京出身です。"],
+      ["北京","Běijīng","北京","名詞","名詞：場所・交通","北京是中国的首都。","Běijīng shì Zhōngguó de shǒudū.","北京は中国の首都です。"],
+      ["上海","Shànghǎi","上海","名詞","名詞：場所・交通","上海是一座国际化大都市。","Shànghǎi shì yī zuò guójìhuà dà dūshì.","上海は国際的な大都市です。"],
+      ["国家","guójiā","国・国家","名詞","名詞：場所・交通","你去过几个国家？","Nǐ qùguo jǐ gè guójiā?","いくつの国に行ったことがありますか？"],
+      ["城市","chéngshì","都市・街","名詞","名詞：場所・交通","我喜欢大城市的生活。","Wǒ xǐhuān dà chéngshì de shēnghuó.","大都市の生活が好きです。"],
+      ["地方","dìfang","場所・ところ","名詞","名詞：場所・交通","这个地方真美。","Zhège dìfang zhēn měi.","この場所は本当に美しいです。"],
+      ["家","jiā","家・家庭","名詞","名詞：場所・交通","欢迎来我家玩。","Huānyíng lái wǒ jiā wán.","ぜひ私の家に遊びに来てください。"],
+      ["学校","xuéxiào","学校","名詞","名詞：場所・交通","我们学校很大。","Wǒmen xuéxiào hěn dà.","私たちの学校はとても大きいです。"],
+      ["大学","dàxué","大学","名詞","名詞：場所・交通","他在北京大学学习。","Tā zài Běijīng Dàxué xuéxí.","彼は北京大学で勉強しています。"],
+      ["教室","jiàoshì","教室","名詞","名詞：場所・交通","我们在教室里上课。","Wǒmen zài jiàoshì lǐ shàngkè.","私たちは教室で授業を受けます。"],
+      ["图书馆","túshūguǎn","図書館","名詞","名詞：場所・交通","图书馆里有很多书。","Túshūguǎn lǐ yǒu hěn duō shū.","図書館には本がたくさんあります。"],
+      ["公司","gōngsī","会社","名詞","名詞：場所・交通","我每天坐地铁去公司。","Wǒ měitiān zuò dìtiě qù gōngsī.","毎日地下鉄に乗って会社に行きます。"],
+      ["办公室","bàngōngshì","オフィス・事務室","名詞","名詞：場所・交通","经理在办公室里。","Jīnglǐ zài bàngōngshì lǐ.","部長はオフィスにいます。"],
+      ["医院","yīyuàn","病院","名詞","名詞：場所・交通","附近有医院吗？","Fùjìn yǒu yīyuàn ma?","近くに病院はありますか？"],
+      ["银行","yínháng","銀行","名詞","名詞：場所・交通","我想去银行换钱。","Wǒ xiǎng qù yínháng huànqián.","銀行に行って両替したいです。"],
+      ["商店","shāngdiàn","店・商店","名詞","名詞：場所・交通","这家商店几点开门？","Zhè jiā shāngdiàn jǐ diǎn kāimén?","このお店は何時に開店しますか？"],
+      ["超市","chāoshì","スーパーマーケット","名詞","名詞：場所・交通","我去超市买点水果。","Wǒ qù chāoshì mǎi diǎn shuǐguǒ.","スーパーへ果物を買いに行きます。"],
+      ["饭店","fàndiàn","レストラン・ホテル","名詞","名詞：場所・交通","这家饭店的菜很地道。","Zhè jiā fàndiàn de cài hěn dìdao.","このレストランの料理は本格的です。"],
+      ["咖啡馆","kāfēiguǎn","カフェ・喫茶店","名詞","名詞：場所・交通","我们在咖啡馆聊了一下午。","Wǒmen zài kāfēiguǎn liáo le yī xiàwǔ.","カフェで午後ずっとおしゃべりしました。"],
+      ["酒店","jiǔdiàn","ホテル","名詞","名詞：場所・交通","我预订了一家酒店。","Wǒ yùdìng le yī jiā jiǔdiàn.","ホテルを1軒予約しました。"],
+      ["公园","gōngyuán","公園","名詞","名詞：場所・交通","周末公园里人很多。","Zhōumò gōngyuán lǐ rén hěn duō.","週末は公園に人がたくさんいます。"],
+      ["机场","jīchǎng","空港","名詞","名詞：場所・交通","去机场怎么走？","Qù jīchǎng zěnme zǒu?","空港まではどうやって行きますか？"],
+      ["车站","chēzhàn","駅・バス停","名詞","名詞：場所・交通","火车站在市中心。","Huǒchēzhàn zài shìzhōngxīn.","鉄道駅は市の中心部にあります。"],
+      ["地铁","dìtiě","地下鉄","名詞","名詞：場所・交通","坐地铁又快又方便。","Zuò dìtiě yòu kuài yòu fāngbiàn.","地下鉄に乗ると速くて便利です。"],
+      ["火车","huǒchē","列車・電車","名詞","名詞：場所・交通","坐高铁去上海很方便。","Zuò gāotiě qù Shànghǎi hěn fāngbiàn.","新幹線で上海に行くのはとても便利です。"],
+      ["飞机","fēijī","飛行機","名詞","名詞：場所・交通","飞机准时起飞了。","Fēijī zhǔnshí qǐfēi le.","飛行機は定刻通りに離陸しました。"],
+      ["出租车","chūzūchē","タクシー","名詞","名詞：場所・交通","我们打出租车去吧。","Wǒmen dǎ chūzūchē qù ba.","タクシーで行きましょう。"],
+      ["公共汽车","gōnggòng qìchē","路線バス","名詞","名詞：場所・交通","坐公共汽车要三十分钟。","Zuò gōnggòng qìchē yào sānshí fēnzhōng.","バスに乗ると30分かかります。"],
+      ["自行车","zìxíngchē","自転車","名詞","名詞：場所・交通","他每天骑自行车上班。","Tā měitiān qí zìxíngchē shàngbān.","彼は毎日自転車に乗って出勤します。"],
+      ["车","chē","車・車両","名詞","名詞：場所・交通","路上的车真多。","Lùshàng de chē zhēn duō.","道路の車が本当に多いです。"],
+      ["路","lù","道・道路","名詞","名詞：場所・交通","请问，去长城走哪条路？","Qǐngwèn, qù Chángchéng zǒu nǎ tiáo lù?","すみません、万里の長城へはどの道を行きますか？"],
+      ["前面","qiánmiàn","前・前方","名詞","名詞：場所・交通","前面就是地铁站。","Qiánmiàn jiù shì dìtiězhàn.","すぐ前が地下鉄の駅です。"],
+      ["后面","hòumiàn","後ろ・後方","名詞","名詞：場所・交通","学校后面有一条河。","Xuéxiào hòumiàn yǒu yī tiáo hé.","学校の後ろに川が1本あります。"],
+      ["左边","zuǒbiān","左側","名詞","名詞：場所・交通","银行在邮局的左边。","Yínháng zài yóujú de zuǒbiān.","銀行は郵便局の左側にあります。"],
+      ["右边","yòubiān","右側","名詞","名詞：場所・交通","请往右边走。","Qǐng wǎng yòubiān zǒu.","右側へ進んでください。"],
+      ["里面","lǐmiàn","中・内側","名詞","名詞：場所・交通","房间里面很暖和。","Fángjiān lǐmiàn hěn nuǎnhuo.","部屋の中はとても暖かいです。"],
+      ["外面","wàimiàn","外・外側","名詞","名詞：場所・交通","外面正在下雨。","Wàimiàn zhèngzài xiàyǔ.","外は今雨が降っています。"],
+      ["旁边","pángbiān","隣・そば","名詞","名詞：場所・交通","他坐在我的旁边。","Tā zuò zài wǒ de pángbiān.","彼は私の隣に座っています。"],
+      ["附近","fùjìn","近く・付近","名詞","名詞：場所・交通","附近有便利店吗？","Fùjìn yǒu biànlìdiàn ma?","近くにコンビニはありますか？"],
+      ["天气","tiānqì","天気","名詞","名詞：場所・交通","今天天气真不错。","Jīntiān tiānqì zhēn bùcuò.","今日は天気が本当に良いですね。"],
+      ["太阳","tàiyáng","太陽","名詞","名詞：場所・交通","今天太阳很大。","Jīntiān tàiyáng hěn dà.","今日は日差しがとても強いです。"],
+      ["月亮","yuèliang","月（天体）","名詞","名詞：場所・交通","今晚的月亮真圆。","Jīnwǎn de yuèliang zhēn yuán.","今夜の月は本当に丸いです。"],
+      ["风","fēng","風","名詞","名詞：場所・交通","今天刮大风。","Jīntiān guā dàfēng.","今日は強い風が吹いています。"],
+      ["雨","yǔ","雨","名詞","名詞：場所・交通","下大雨了。","Xià dàyǔ le.","大雨が降ってきました。"],
+      ["雪","xuě","雪","名詞","名詞：場所・交通","冬天这里经常下雪。","Dōngtiān zhèlǐ jīngcháng xiàxuě.","冬はここによく雪が降ります。"],
+      ["山","shān","山","名詞","名詞：場所・交通","周末我们去爬山吧。","Zhōumò wǒmen qù páshān ba.","週末に山登りに行きましょう。"],
+      ["水","shuǐ","水","名詞","名詞：場所・交通","多喝水对身体好。","Duō hē shuǐ duì shēntǐ hǎo.","水をたくさん飲むのは体に良いです。"],
+      ["河","hé","川","名詞","名詞：場所・交通","这条河很长。","Zhè tiáo hé hěn cháng.","この川はとても長いです。"],
+      ["海","hǎi","海","名詞","名詞：場所・交通","我喜欢看大海。","Wǒ xǐhuān kàn dàhǎi.","私は海を見るのが好きです。"],
+      ["树","shù","木・樹木","名詞","名詞：場所・交通","公园里有很多大树。","Gōngyuán lǐ yǒu hěn duō dàshù.","公園には大きな木がたくさんあります。"],
+      ["花","huā","花","名詞","名詞：場所・交通","这些花真漂亮。","Zhèxiē huā zhēn piàoliang.","これらの花は本当に綺麗です。"],
+      ["猫","māo","猫","名詞","名詞：場所・交通","我家里养了一只猫。","Wǒ jiā lǐ yǎng le yī zhī māo.","家で猫を1匹飼っています。"],
+      ["狗","gǒu","犬","名詞","名詞：場所・交通","那只小狗很可爱。","Nà zhī xiǎogǒu hěn kě'ài.","あの子犬はとても可愛いです。"],
+      ["动物","dòngwù","動物","名詞","名詞：場所・交通","大熊猫是中国的国宝动物。","Dàxióngmāo shì Zhōngguó de guóbǎo dòngwù.","ジャイアントパンダは中国の国宝動物です。"],
+
+      // --- 6. 名詞：食事・飲み物・買い物 (55語) ---
+      ["饭","fàn","ご飯・食事","名詞","名詞：食事・買い物","你吃饭了吗？","Nǐ chīfàn le ma?","ご飯を食べましたか？"],
+      ["早饭","zǎofàn","朝食","名詞","名詞：食事・買い物","你早饭吃了什么？","Nǐ zǎofàn chī le shénme?","朝食に何を食べましたか？"],
+      ["午饭","wǔfàn","昼食","名詞","名詞：食事・買い物","我们去吃午饭吧。","Wǒmen qù chī wǔfàn ba.","昼食を食べに行きましょう。"],
+      ["晚饭","wǎnfàn","夕食","名詞","名詞：食事・買い物","晚饭准备好了。","Wǎnfàn zhǔnbèi hǎo le.","夕食の準備ができました。"],
+      ["菜","cài","料理・おかず・野菜","名詞","名詞：食事・買い物","你喜欢吃中国菜吗？","Nǐ xǐhuān chī Zhōngguó cài ma?","中華料理を食べるのは好きですか？"],
+      ["米饭","mǐfàn","白ご飯・ライス","名詞","名詞：食事・買い物","请给我一碗米饭。","Qǐng gěi wǒ yī wǎn mǐfàn.","ご飯を1杯ください。"],
+      ["面条","miàntiáo","麺類・ラーメン","名詞","名詞：食事・買い物","我喜欢吃牛肉面条。","Wǒ xǐhuān chī niúròu miàntiáo.","牛肉麺を食べるのが好きです。"],
+      ["饺子","jiǎozi","餃子","名詞","名詞：食事・買い物","中国北方人过年吃饺子。","Zhōngguó běifāngrén guònián chī jiǎozi.","中国北部の人はお正月に餃子を食べます。"],
+      ["包子","bāozi","肉まん・中華まん","名詞","名詞：食事・買い物","早饭我吃了两个包子。","Zǎofàn wǒ chī le liǎng gè bāozi.","朝食に肉まんを2個食べました。"],
+      ["面包","miànbāo","パン","名詞","名詞：食事・買い物","我每天早上吃面包。","Wǒ měitiān zǎoshang chī miànbāo.","毎朝パンを食べます。"],
+      ["鸡蛋","jīdàn","卵・鶏卵","名詞","名詞：食事・買い物","冰箱里还有几个鸡蛋。","Bīngxiāng lǐ hái yǒu jǐ gè jīdàn.","冷蔵庫にまだ卵がいくつかあります。"],
+      ["肉","ròu","肉","名詞","名詞：食事・買い物","我不怎么吃肥肉。","Wǒ bù zěnme chī féiròu.","脂身はあまり食べません。"],
+      ["牛肉","niúròu","牛肉","名詞","名詞：食事・買い物","这道牛肉菜很香。","Zhè dào niúròu cài hěn xiāng.","この牛肉料理はとても良い香りです。"],
+      ["猪肉","zhūròu","豚肉","名詞","名詞：食事・買い物","中国菜里经常用猪肉。","Zhōngguó cài lǐ jīngcháng yòng zhūròu.","中華料理では豚肉がよく使われます。"],
+      ["鸡肉","jīròu","鶏肉","名詞","名詞：食事・買い物","宫保鸡丁是用鸡肉做的。","Gōngbǎo jīdīng shì yòng jīròu zuò de.","宮保鶏丁は鶏肉で作られています。"],
+      ["鱼","yú","魚","名詞","名詞：食事・買い物","日本人很喜欢吃鱼。","Rìběnrén hěn xǐhuān chī yú.","日本人は魚を食べるのが大好きです。"],
+      ["蔬菜","shūcài","野菜","名詞","名詞：食事・買い物","多吃新鲜蔬菜。","Duō chī xīnxiān shūcài.","新鮮な野菜をたくさん食べましょう。"],
+      ["水果","shuǐguǒ","果物・フルーツ","名詞","名詞：食事・買い物","饭后吃点水果吧。","Fàn hòu chī diǎn shuǐguǒ ba.","食後に少し果物を食べましょう。"],
+      ["苹果","píngguǒ","りんご","名詞","名詞：食事・買い物","这个苹果又大又甜。","Zhège píngguǒ yòu dà yòu tián.","このりんごは大きくて甘いです。"],
+      ["香蕉","xiāngjiāo","バナナ","名詞","名詞：食事・買い物","我买了一把香蕉。","Wǒ mǎi le yī bǎ xiāngjiāo.","バナナを1房買いました。"],
+      ["西瓜","xīguā","スイカ","名詞","名詞：食事・買い物","夏天吃冰西瓜真爽。","Xiàtiān chī bīng xīguā zhēn shuǎng.","夏に冷えたスイカを食べるのは最高です。"],
+      ["茶","chá","お茶","名詞","名詞：食事・買い物","中国茶有很多种类。","Zhōngguó chá yǒu hěn duō zhǒnglèi.","中国茶には多くの種類があります。"],
+      ["咖啡","kāfēi","コーヒー","名詞","名詞：食事・買い物","我不喝加糖的咖啡。","Wǒ bù hē jiātáng de kāfēi.","砂糖入りのコーヒーは飲みません。"],
+      ["牛奶","niúnǎi","牛乳・ミルク","名詞","名詞：食事・買い物","每天喝一杯牛奶。","Měitiān hē yī bēi niúnǎi.","毎日牛乳を1杯飲みます。"],
+      ["果汁","guǒzhī","フルーツジュース","名詞","名詞：食事・買い物","请给我一杯橙汁。","Qǐng gěi wǒ yī bēi chéngzhī.","オレンジジュースを1杯ください。"],
+      ["啤酒","píjiǔ","ビール","名詞","名詞：食事・買い物","冰啤酒很好喝。","Bīng píjiǔ hěn hǎohē.","冷えたビールはとても美味しいです。"],
+      ["酒","jiǔ","お酒","名詞","名詞：食事・買い物","他一点酒也不喝。","Tā yīdiǎn jiǔ yě bù hē.","彼はお酒を一切飲みません。"],
+      ["汤","tāng","スープ","名詞","名詞：食事・買い物","这个汤味道不错。","Zhège tāng wèidào bùcuò.","このスープは味がいいですね。"],
+      ["糖","táng","砂糖・飴","名詞","名詞：食事・買い物","咖啡里不要放糖。","Kāfēi lǐ bùyào fàng táng.","コーヒーに砂糖を入れないでください。"],
+      ["盐","yán","塩","名詞","名詞：食事・買い物","这个菜盐放多了。","Zhège cài yán fàng duō le.","この料理は塩を入れすぎました。"],
+      ["味道","wèidào","味・香り","名詞","名詞：食事・買い物","这家店的菜味道真好。","Zhè jiā diàn de cài wèidào zhēn hǎo.","この店の料理は本当に美味しいです。"],
+      ["菜单","càidān","メニュー","名詞","名詞：食事・買い物","服务员，请拿菜单。","Fúwùyuán, qǐng ná càidān.","店員さん、メニューを持ってきてください。"],
+      ["筷子","kuàizi","箸","名詞","名詞：食事・買い物","我会用筷子。","Wǒ huì yòng kuàizi.","私は箸が使えます。"],
+      ["碗","wǎn","お椀・茶碗","名詞","名詞：食事・買い物","请给我一个小碗。","Qǐng gěi wǒ yī gè xiǎo wǎn.","小さいお椀を1つください。"],
+      ["杯子","bēizi","コップ・カップ","名詞","名詞：食事・買い物","这是我的杯子。","Zhè shì wǒ de bēizi.","これは私のコップです。"],
+      ["盘子","pánzi","お皿","名詞","名詞：食事・買い物","盘子里有水果。","Pánzi lǐ yǒu shuǐguǒ.","お皿の中に果物があります。"],
+      ["钱","qián","お金","名詞","名詞：食事・買い物","这个多少钱？","Zhège duōshao qián?","これはいくらですか？"],
+      ["块","kuài","元（中国通貨の口語単位）","量詞","名詞：食事・買い物","一共五十块钱。","Yīgòng wǔshí kuài qián.","全部で50元です。"],
+      ["元","yuán","元（書き言葉の通貨単位）","量詞","名詞：食事・買い物","票价一百元。","Piàojià yībǎi yuán.","チケット代は100元です。"],
+      ["价格","jiàgé","価格・値段","名詞","名詞：食事・買い物","这家店的价格很合理。","Zhè jiā diàn de jiàgé hěn hélǐ.","この店の価格はとてもリーズナブルです。"],
+      ["东西","dōngxi","物・品物","名詞","名詞：食事・買い物","我想去买点东西。","Wǒ xiǎng qù mǎi diǎn dōngxi.","ちょっと買い物をしに行きたいです。"],
+      ["衣服","yīfu","服・衣類","名詞","名詞：食事・買い物","这件衣服很适合你。","Zhè jiàn yīfu hěn shìhé nǐ.","この服はあなたにとても似合っています。"],
+      ["鞋","xié","靴","名詞","名詞：食事・買い物","我想买一双运动鞋。","Wǒ xiǎng mǎi yī shuāng yùndòngxié.","スニーカーを1足買いたいです。"],
+      ["裤子","kùzi","ズボン・パンツ","名詞","名詞：食事・買い物","这条裤子有点长。","Zhè tiáo kùzi yǒudiǎn cháng.","このズボンは少し長いです。"],
+      ["裙子","qúnzi","スカート・ワンピース","名詞","名詞：食事・買い物","她穿了一条红裙子。","Tā chuān le yī tiáo hóng qúnzi.","彼女は赤いスカートを履いています。"],
+      ["帽子","màozi","帽子","名詞","名詞：食事・買い物","天气冷，戴上帽子吧。","Tiānqì lěng, dàishàng màozi ba.","寒いので帽子をかぶりましょう。"],
+      ["眼镜","yǎnjìng","眼鏡","名詞","名詞：食事・買い物","他戴着一副眼镜。","Tā dài zhe yī fù yǎnjìng.","彼は眼鏡をかけています。"],
+      ["包","bāo","カバン・バッグ","名詞","名詞：食事・買い物","我的护照在包里。","Wǒ de hùzhào zài bāo lǐ.","パスポートはカバンの中にあります。"],
+      ["伞","sǎn","傘","名詞","名詞：食事・買い物","今天可能会下雨，带把伞吧。","Jīntiān kěnéng huì xiàyǔ, dài bǎ sǎn ba.","今日は雨が降るかもしれないので傘を持ちましょう。"],
+      ["手表","shǒubiǎo","腕時計","名詞","名詞：食事・買い物","这块手表很漂亮。","Zhè kuài shǒubiǎo hěn piàoliang.","この腕時計はとても綺麗です。"],
+      ["礼物","lǐwù","プレゼント・お土産","名詞","名詞：食事・買い物","这是我从中国带的礼物。","Zhè shì wǒ cóng Zhōngguó dài de lǐwù.","これは中国から持ってきたお土産です。"],
+      ["票","piào","チケット・切符","名詞","名詞：食事・買い物","我买好了飞机票。","Wǒ mǎihǎo le fēijīpiào.","飛行機のチケットを買い終えました。"],
+      ["护照","hùzhào","パスポート","名詞","名詞：食事・買い物","请出示您的护照。","Qǐng chūshì nín de hùzhào.","パスポートをご提示ください。"],
+      ["行李","xíngli","荷物・スーツケース","名詞","名詞：食事・買い物","你的行李重不重？","Nǐ de xíngli zhòng bu zhòng?","あなたの荷物は重いですか？"],
+      ["地图","dìtú","地図","名詞","名詞：食事・買い物","我有中国地图。","Wǒ yǒu Zhōngguó dìtú.","私は中国の地図を持っています。"],
+
+      // --- 7. 名詞：生活・仕事・学校 (55語) ---
+      ["名字","míngzi","名前","名詞","名詞：生活・仕事","你叫什么名字？","Nǐ jiào shénme míngzi?","お名前は何ですか？"],
+      ["中文","Zhōngwén","中国語","名詞","名詞：生活・仕事","我正在学习中文。","Wǒ zhèngzài xuéxí Zhōngwén.","私は今中国語を勉強しています。"],
+      ["汉语","Hànyǔ","中国語（漢語）","名詞","名詞：生活・仕事","汉语发音很有意思。","Hànyǔ fāyīn hěn yǒuyìsi.","中国語の発音はとても面白いです。"],
+      ["日语","Rìyǔ","日本語","名詞","名詞：生活・仕事","他会说日语。","Tā huì shuō Rìyǔ.","彼は日本語を話せます。"],
+      ["英语","Yīngyǔ","英語","名詞","名詞：生活・仕事","你会说英语吗？","Nǐ huì shuō Yīngyǔ ma?","英語を話せますか？"],
+      ["语言","yǔyán","言語","名詞","名詞：生活・仕事","语言是沟通的桥梁。","Yǔyán shì gōutōng de qiáoliáng.","言語はコミュニケーションの架け橋です。"],
+      ["汉字","Hànzì","漢字","名詞","名詞：生活・仕事","日本人认识很多汉字。","Rìběnrén rènshi hěn duō Hànzì.","日本人は多くの漢字を知っています。"],
+      ["拼音","pīnyīn","ピンイン","名詞","名詞：生活・仕事","学中文要先学拼音。","Xué Zhōngwén yào xiān xué pīnyīn.","中国語を学ぶにはまずピンインを学ぶ必要があります。"],
+      ["书","shū","本・書籍","名詞","名詞：生活・仕事","我喜欢看书。","Wǒ xǐhuān kànshū.","私は読書が好きです。"],
+      ["词典","cídiǎn","辞書","名詞","名詞：生活・仕事","我用手机词典查生词。","Wǒ yòng shǒujī cídiǎn chá shēngcí.","スマホの辞書で新しい単語を調べます。"],
+      ["本子","běnzi","ノート・手帳","名詞","名詞：生活・仕事","请把生词写在本子上。","Qǐng bǎ shēngcí xiě zài běnzi shàng.","新しい単語をノートに書いてください。"],
+      ["笔","bǐ","ペン・筆記用具","名詞","名詞：生活・仕事","你有黑色的笔吗？","Nǐ yǒu hēisè de bǐ ma?","黒いペンを持っていますか？"],
+      ["纸","zhǐ","紙","名詞","名詞：生活・仕事","请给我一张纸。","Qǐng gěi wǒ yī zhāng zhǐ.","紙を1枚ください。"],
+      ["课","kè","授業・レッスン","名詞","名詞：生活・仕事","今天下午有中文课。","Jīntiān xiàwǔ yǒu Zhōngwén kè.","今日の午後は中国語の授業があります。"],
+      ["作业","zuòyè","宿題","名詞","名詞：生活・仕事","今天的作业不多。","Jīntiān de zuòyè bù duō.","今日の宿題は多くありません。"],
+      ["考试","kǎoshì","試験・テスト","名詞","名詞：生活・仕事","下周有汉语考试。","Xiàzhōu yǒu Hànyǔ kǎoshì.","来週中国語の試験があります。"],
+      ["问题","wèntí","質問・問題","名詞","名詞：生活・仕事","你有什么问题吗？","Nǐ yǒu shénme wèntí ma?","何か質問はありますか？"],
+      ["意思","yìsi","意味","名詞","名詞：生活・仕事","这个词是什么意思？","Zhège cí shì shénme yìsi?","この単語はどういう意味ですか？"],
+      ["手机","shǒujī","携帯電話・スマホ","名詞","名詞：生活・仕事","在中国手机支付很方便。","Zài Zhōngguó shǒujī zhīfù hěn fāngbiàn.","中国ではスマホ決済がとても便利です。"],
+      ["电脑","diànnǎo","パソコン","名詞","名詞：生活・仕事","我每天用电脑工作。","Wǒ měitiān yòng diànnǎo gōngzuò.","毎日パソコンを使って仕事をしています。"],
+      ["电视","diànshì","テレビ","名詞","名詞：生活・仕事","爷爷正在看电视。","Yéye zhèngzài kàn diànshì.","祖父は今テレビを見ています。"],
+      ["电影","diànyǐng","映画","名詞","名詞：生活・仕事","我想看一部中国电影。","Wǒ xiǎng kàn yī bù Zhōngguó diànyǐng.","中国映画を1本観たいです。"],
+      ["音乐","yīnyuè","音楽","名詞","名詞：生活・仕事","我喜欢听轻音乐。","Wǒ xǐhuān tīng qīngyīnyuè.","軽音楽を聴くのが好きです。"],
+      ["照片","zhàopiàn","写真","名詞","名詞：生活・仕事","这张照片拍得真好。","Zhè zhāng zhàopiàn pāi de zhēn hǎo.","この写真は本当に上手に撮れていますね。"],
+      ["电话","diànhuà","電話","名詞","名詞：生活・仕事","我待会儿给你打电话。","Wǒ dāihuìr gěi nǐ dǎ diànhuà.","あとであなたに電話をかけます。"],
+      ["号码","hàomǎ","番号","名詞","名詞：生活・仕事","你的房间号码是多少？","Nǐ de fángjiān hàomǎ shì duōshao?","あなたの部屋番号は何番ですか？"],
+      ["网络","wǎngluò","インターネット・ネット","名詞","名詞：生活・仕事","这里的网络很快。","Zhèlǐ de wǎngluò hěn kuài.","ここのネットはとても速いです。"],
+      ["新闻","xīnwén","ニュース","名詞","名詞：生活・仕事","我每天早上看新闻。","Wǒ měitiān zǎoshang kàn xīnwén.","毎朝ニュースを見ます。"],
+      ["文化","wénhuà","文化","名詞","名詞：生活・仕事","我对中国茶文化很感兴趣。","Wǒ duì Zhōngguó chá wénhuà hěn gǎn xìngqù.","中国の茶文化にとても興味があります。"],
+      ["经济","jīngjì","経済","名詞","名詞：生活・仕事","中国经济发展得很快。","Zhōngguó jīngjì fāzhǎn de hěn kuài.","中国経済はとても速く発展しています。"],
+      ["公司","gōngsī","企業・会社","名詞","名詞：生活・仕事","我们在同一家公司上班。","Wǒmen zài tóng yī jiā gōngsī shàngbān.","私たちは同じ会社で働いています。"],
+      ["会议","huìyì","会議・ミーティング","名詞","名詞：生活・仕事","下午两点有一个重要会议。","Xiàwǔ liǎng diǎn yǒu yī gè zhòngyào huìyì.","午後2時に重要な会議があります。"],
+      ["计划","jìhuà","計画","名詞","名詞：生活・仕事","周末你有什么计划？","Zhōumò nǐ yǒu shénme jìhuà?","週末は何か計画がありますか？"],
+      ["机会","jīhuì","機会・チャンス","名詞","名詞：生活・仕事","有机会我一定去北京。","Yǒu jīhuì wǒ yīdìng qù Běijīng.","機会があれば必ず北京に行きます。"],
+      ["经验","jīngyàn","経験","名詞","名詞：生活・仕事","他有丰富的教学经验。","Tā yǒu fēngfù de jiàoxué jīngyàn.","彼には豊富な教育経験があります。"],
+      ["办法","bànfǎ","方法・やり方","名詞","名詞：生活・仕事","我们一定能想到办法。","Wǒmen yīdìng néng xiǎngdào bànfǎ.","私たちはきっと良い方法を思いつけます。"],
+      ["生活","shēnghuó","生活・暮らし","名詞","名詞：生活・仕事","你习惯这里的生活了吗？","Nǐ xíguàn zhèlǐ de shēnghuó le ma?","ここの生活にはもう慣れましたか？"],
+      ["爱好","àihào","趣味","名詞","名詞：生活・仕事","你的爱好是什么？","Nǐ de àihào shì shénme?","あなたの趣味は何ですか？"],
+      ["身体","shēntǐ","体・健康","名詞","名詞：生活・仕事","祝你身体健康！","Zhù nǐ shēntǐ jiànkāng!","ご健康をお祈りします！"],
+      ["头","tóu","頭","名詞","名詞：生活・仕事","我今天有点头疼。","Wǒ jīntiān yǒudiǎn tóuténg.","今日は少し頭が痛いです。"],
+      ["眼睛","yǎnjing","目","名詞","名詞：生活・仕事","看电脑太久对眼睛不好。","Kàn diànnǎo tài jiǔ duì yǎnjing bù hǎo.","パソコンを長く見すぎると目に良くありません。"],
+      ["耳朵","ěrduo","耳","名詞","名詞：生活・仕事","小兔子的耳朵很长。","Xiǎo tùzi de ěrduo hěn cháng.","ウサギの耳はとても長いです。"],
+      ["鼻子","bízi","鼻","名詞","名詞：生活・仕事","他的鼻子很高。","Tā de bízi hěn gāo.","彼は鼻が高いです。"],
+      ["嘴","zuǐ","口","名詞","名詞：生活・仕事","请张开嘴。","Qǐng zhāngkāi zuǐ.","口を開けてください。"],
+      ["手","shǒu","手","名詞","名詞：生活・仕事","请举手。","Qǐng jǔshǒu.","手を挙げてください。"],
+      ["脚","jiǎo","足","名詞","名詞：生活・仕事","走了一天，脚很酸。","Zǒu le yī tiān, jiǎo hěn suān.","一日中歩いて足がとてもだるいです。"],
+      ["房间","fángjiān","部屋","名詞","名詞：生活・仕事","这个房间很宽敞。","Zhège fángjiān hěn kuānchang.","この部屋はとても広々としています。"],
+      ["门","mén","ドア・門","名詞","名詞：生活・仕事","请随手关门。","Qǐng suíshǒu guānmén.","出入りしたらドアを閉めてください。"],
+      ["窗户","chuānghu","窓","名詞","名詞：生活・仕事","请打开窗户透透气。","Qǐng dǎkāi chuānghu tòutòuqì.","窓を開けて空気を入れ替えましょう。"],
+      ["桌子","zhuōzi","机・テーブル","名詞","名詞：生活・仕事","桌子上有一杯咖啡。","Zhuōzi shàng yǒu yī bēi kāfēi.","机の上にコーヒーが1杯あります。"],
+      ["椅子","yǐzi","椅子","名詞","名詞：生活・仕事","这把椅子很舒服。","Zhè bǎ yǐzi hěn shūfu.","この椅子はとても座り心地が良いです。"],
+      ["床","chuáng","ベッド","名詞","名詞：生活・仕事","酒店的床很软。","Jiǔdiàn de chuáng hěn ruǎn.","ホテルのベッドはとても柔らかいです。"],
+      ["空调","kōngtiáo","エアコン","名詞","名詞：生活・仕事","屋里太热了，开一下空调吧。","Wū lǐ tài rè le, kāi yīxià kōngtiáo ba.","部屋が暑すぎるのでエアコンをつけましょう。"],
+      ["灯","dēng","電気・ライト","名詞","名詞：生活・仕事","天黑了，开灯吧。","Tiān hēi le, kāidēng ba.","暗くなったので電気をつけましょう。"],
+      ["钥匙","yàoshi","鍵","名詞","名詞：生活・仕事","我把钥匙放在包里了。","Wǒ bǎ yàoshi fàng zài bāo lǐ le.","鍵をカバンの中に入れました。"],
+
+      // --- 8. 形容詞・感覚・状態 (55語) ---
+      ["好","hǎo","良い・元気だ","形容詞","形容詞・状態","今天天气很好。","Jīntiān tiānqì hěn hǎo.","今日は天気がとても良いです。"],
+      ["坏","huài","悪い・壊れている","形容詞","形容詞・状態","我的电脑坏了。","Wǒ de diànnǎo huài le.","私のパソコンが壊れました。"],
+      ["大","dà","大きい","形容詞","形容詞・状態","中国很大。","Zhōngguó hěn dà.","中国はとても大きいです。"],
+      ["小","xiǎo","小さい","形容詞","形容詞・状態","这个房间有点小。","Zhège fángjiān yǒudiǎn xiǎo.","この部屋は少し小さいです。"],
+      ["多","duō","多い","形容詞","形容詞・状態","北京的名胜古迹很多。","Běijīng de míngshèng gǔjì hěn duō.","北京には名所旧跡がとても多いです。"],
+      ["少","shǎo","少ない","形容詞","形容詞・状態","今天路上人很少。","Jīntiān lùshàng rén hěn shǎo.","今日は道に人が少ないです。"],
+      ["高","gāo","高い（背・建物・レベル）","形容詞","形容詞・状態","他个子很高。","Tā gèzi hěn gāo.","彼は背がとても高いです。"],
+      ["矮","ǎi","低い（背・高さ）","形容詞","形容詞・状態","这棵树比较矮。","Zhè kē shù bǐjiào ǎi.","この木は比較的低いです。"],
+      ["长","cháng","長い","形容詞","形容詞・状態","长城非常长。","Chángchéng fēicháng cháng.","万里の長城は非常に長いです。"],
+      ["短","duǎn","短い","形容詞","形容詞・状態","冬天白天短，夜晚长。","Dōngtiān báitiān duǎn, yèwǎn cháng.","冬は昼が短く、夜が長いです。"],
+      ["新","xīn","新しい","形容詞","形容詞・状態","我买了一部新手机。","Wǒ mǎi le yī bù xīn shǒujī.","新しいスマホを1台買いました。"],
+      ["旧","jiù","古い（モノ）","形容詞","形容詞・状態","这本词典很旧了。","Zhè běn cídiǎn hěn jiù le.","この辞書はとても古くなりました。"],
+      ["老","lǎo","年老いた・古い（馴染み）","形容詞","形容詞・状態","他是我的老朋友。","Tā shì wǒ de lǎo péngyou.","彼は私の旧友です。"],
+      ["年轻","niánqīng","若い","形容詞","形容詞・状態","我们的老师很年轻。","Wǒmen de lǎoshī hěn niánqīng.","私たちの先生はとても若いです。"],
+      ["快","kuài","速い・早い","形容詞","形容詞・状態","高铁非常快。","Gāotiě fēicháng kuài.","中国の新幹線は非常に速いです。"],
+      ["慢","màn","遅い・ゆっくりだ","形容詞","形容詞・状態","请说慢一点。","Qǐng shuō màn yīdiǎn.","もう少しゆっくり話してください。"],
+      ["早","zǎo","早い（時間・朝）","形容詞","形容詞・状態","你今天来得很早。","Nǐ jīntiān lái de hěn zǎo.","今日は来るのがとても早いですね。"],
+      ["晚","wǎn","遅い（時間・夜）","形容詞","形容詞・状態","时间不早了，我该回去了。","Shíjiān bù zǎo le, wǒ gāi huíqù le.","もう遅い時間なので、そろそろ帰ります。"],
+      ["热","rè","暑い・熱い","形容詞","形容詞・状態","东京的夏天很热。","Dōngjīng de xiàtiān hěn rè.","東京の夏はとても暑いです。"],
+      ["冷","lěng","寒い・冷たい","形容詞","形容詞・状態","今天真冷啊！","Jīntiān zhēn lěng a!","今日は本当に寒いですね！"],
+      ["暖和","nuǎnhuo","暖かい","形容詞","形容詞・状態","春天来了，天气暖和了。","Chūntiān lái le, tiānqì nuǎnhuo le.","春が来て、天気が暖かくなりました。"],
+      ["凉快","liángkuai","涼しい","形容詞","形容詞・状態","山里很凉快。","Shān lǐ hěn liángkuai.","山の中はとても涼しいです。"],
+      ["好吃","hǎochī","美味しい（食べ物）","形容詞","形容詞・状態","北京烤鸭真好吃！","Běijīng kǎoyā zhēn hǎochī!","北京ダックは本当に美味しいです！"],
+      ["好喝","hǎohē","美味しい（飲み物）","形容詞","形容詞・状態","这杯绿茶很好喝。","Zhè bēi lǜchá hěn hǎohē.","この緑茶はとても美味しいです。"],
+      ["好看","hǎokàn","綺麗だ・面白い（映画等）","形容詞","形容詞・状態","这部电影很好看。","Zhè bù diànyǐng hěn hǎokàn.","この映画はとても面白いです。"],
+      ["好听","hǎotīng","心地よい（声・音楽）","形容詞","形容詞・状態","这首歌真好听。","Zhè shǒu gē zhēn hǎotīng.","この歌は本当に素敵ですね。"],
+      ["漂亮","piàoliang","綺麗だ・美しい","形容詞","形容詞・状態","你的衣服真漂亮。","Nǐ de yīfu zhēn piàoliang.","あなたの服は本当に綺麗ですね。"],
+      ["帅","shuài","かっこいい（男性）","形容詞","形容詞・状態","那个演员很帅。","Nàge yǎnyuán hěn shuài.","あの俳優はとてもかっこいいです。"],
+      ["可爱","kě'ài","可愛い","形容詞","形容詞・状態","大熊猫真可爱！","Dàxióngmāo zhēn kě'ài!","パンダは本当に可愛いです！"],
+      ["干净","gānjìng","清潔だ・綺麗だ","形容詞","形容詞・状態","这个酒店非常干净。","Zhège jiǔdiàn fēicháng gānjìng.","このホテルは非常に清潔です。"],
+      ["脏","zāng","汚い","形容詞","形容詞・状態","衣服弄脏了。","Yīfu nòngzāng le.","服が汚れてしまいました。"],
+      ["贵","guì","高い（値段）・高価だ","形容詞","形容詞・状態","这个太贵了，便宜一点吧。","Zhège tài guì le, piányi yīdiǎn ba.","これは高すぎます、少し安くしてください。"],
+      ["便宜","piányi","安い","形容詞","形容詞・状態","超市的水果很便宜。","Chāoshì de shuǐguǒ hěn piányi.","スーパーの果物はとても安いです。"],
+      ["忙","máng","忙しい","形容詞","形容詞・状態","最近工作很忙。","Zuìjìn gōngzuò hěn máng.","最近仕事がとても忙しいです。"],
+      ["累","lèi","疲れた","形容詞","形容詞・状態","今天走了一天，真累啊。","Jīntiān zǒu le yī tiān, zhēn lèi a.","今日は一日中歩いて本当に疲れました。"],
+      ["饿","è","お腹が空いた","形容詞","形容詞・状態","我饿了，我们去吃饭吧。","Wǒ è le, wǒmen qù chīfàn ba.","お腹が空いたので食事に行きましょう。"],
+      ["渴","kě","喉が渇いた","形容詞","形容詞・状態","我有点渴，想喝水。","Wǒ yǒudiǎn kě, xiǎng hē shuǐ.","少し喉が渇いたので水が飲みたいです。"],
+      ["饱","bǎo","満腹だ・お腹いっぱいだ","形容詞","形容詞・状態","我吃饱了，谢谢。","Wǒ chībǎo le, xièxie.","お腹いっぱい食べました、ありがとう。"],
+      ["高兴","gāoxìng","嬉しい・喜ばしい","形容詞","形容詞・状態","认识你我很高兴。","Rènshi nǐ wǒ hěn gāoxìng.","お知り合いになれてとても嬉しいです。"],
+      ["开心","kāixīn","楽しい・愉快だ","形容詞","形容詞・状態","今天玩得很开心。","Jīntiān wán de hěn kāixīn.","今日はとても楽しく遊びました。"],
+      ["难过","nánguò","悲しい・つらい","形容詞","形容詞・状態","听到这个消息他很难过。","Tīngdào zhège xiāoxi tā hěn nánguò.","この知らせを聞いて彼はとても悲しみました。"],
+      ["生气","shēngqì","怒る・腹を立てる","形容詞","形容詞・状態","别生气了，是我不好。","Bié shēngqì le, shì wǒ bù hǎo.","怒らないで、私が悪かったです。"],
+      ["紧张","jǐnzhāng","緊張する","形容詞","形容詞・状態","第一次说中文有点紧张。","Dì-yī cì shuō Zhōngwén yǒudiǎn jǐnzhāng.","初めて中国語を話すので少し緊張します。"],
+      ["舒服","shūfu","快適だ・気分が良い","形容詞","形容詞・状態","今天天气真舒服。","Jīntiān tiānqì zhēn shūfu.","今日は本当に気持ちの良い天気ですね。"],
+      ["健康","jiànkāng","健康だ","形容詞","形容詞・状態","健康最重要。","Jiànkāng zuì zhòngyào.","健康が一番大切です。"],
+      ["生病","shēngbìng","病気になる","動詞","形容詞・状態","他昨天生病了，没来上课。","Tā zuótiān shēngbìng le, méi lái shàngkè.","彼は昨日病気になって授業に来ませんでした。"],
+      ["容易","róngyì","簡単だ・容易だ","形容詞","形容詞・状態","这件事说起来容易，做起来难。","Zhè jiàn shì shuō qǐlái róngyì, zuò qǐlái nán.","この事は言うのは簡単だが、やるのは難しい。"],
+      ["难","nán","難しい","形容詞","形容詞・状態","中文发音有点难，但很有趣。","Zhōngwén fāyīn yǒudiǎn nán, dàn hěn yǒuqù.","中国語の発音は少し難しいですが、とても面白いです。"],
+      ["简单","jiǎndān","シンプルだ・簡単だ","形容詞","形容詞・状態","这个问题很简单。","Zhège wèntí hěn jiǎndān.","この問題はとても簡単です。"],
+      ["重要","zhòngyào","重要だ・大切だ","形容詞","形容詞・状態","学习发音非常重要。","Xuéxí fāyīn fēicháng zhòngyào.","発音を学ぶことは非常に重要です。"],
+      ["方便","fāngbiàn","便利だ","形容詞","形容詞・状態","这里交通很方便。","Zhèlǐ jiāotōng hěn fāngbiàn.","ここは交通がとても便利です。"],
+      ["安全","ānquán","安全だ","形容詞","形容詞・状態","晚上出门也很安全。","Wǎnshang chūmén yě hěn ānquán.","夜に外出してもとても安全です。"],
+      ["安静","ānjìng","静かだ","形容詞","形容詞・状態","图书馆里非常安静。","Túshūguǎn lǐ fēicháng ānjìng.","図書館の中は非常に静かです。"],
+      ["热闹","rènao","賑やかだ","形容詞","形容詞・状態","春节的时候街上很热闹。","Chūnjié de shíhou jiēshàng hěn rènao.","春節の時期は街がとても賑やかです。"],
+      ["聪明","cōngming","頭が良い・賢い","形容詞","形容詞・状態","这个孩子很聪明。","Zhège háizi hěn cōngming.","この子はとても賢いです。"],
+
+      // --- 9. 副詞・接続詞・前置詞 (35語) ---
+      ["很","hěn","とても（形容詞の前の定番）","副詞","副詞・接続・前置","我很好。","Wǒ hěn hǎo.","私はとても元気です。"],
+      ["非常","fēicháng","非常に・大変","副詞","副詞・接続・前置","非常感谢！","Fēicháng gǎnxiè!","大変感謝いたします！"],
+      ["太","tài","〜すぎる・大変〜だ","副詞","副詞・接続・前置","太好了！","Tài hǎo le!","最高です！・よかった！"],
+      ["真","zhēn","本当に・実に","副詞","副詞・接続・前置","今天真热啊！","Jīntiān zhēn rè a!","今日は本当に暑いですね！"],
+      ["最","zuì","最も・一番","副詞","副詞・接続・前置","我最喜欢吃火锅。","Wǒ zuì xǐhuān chī huǒguō.","私は火鍋を食べるのが一番好きです。"],
+      ["更","gèng","もっと・さらに","副詞","副詞・接続・前置","我希望中文说得更好。","Wǒ xīwàng Zhōngwén shuō de gèng hǎo.","中国語をもっと上手に話せるようになりたいです。"],
+      ["都","dōu","すべて・みんな・〜も","副詞","副詞・接続・前置","我们都是日本人。","Wǒmen dōu shì Rìběnrén.","私たちはみんな日本人です。"],
+      ["也","yě","〜もまた","副詞","副詞・接続・前置","我也很喜欢中国茶。","Wǒ yě hěn xǐhuān Zhōngguó chá.","私も中国茶がとても好きです。"],
+      ["还","hái","まだ・さらに・〜も","副詞","副詞・接続・前置","你还要点别的吗？","Nǐ hái yào diǎn biéde ma?","他に何かご注文はありますか？"],
+      ["再","zài","もう一度・再び（未実現）","副詞","副詞・接続・前置","请再说一遍。","Qǐng zài shuō yī biàn.","もう一度言ってください。"],
+      ["又","yòu","また（すでに起きた反復）","副詞","副詞・接続・前置","今天又下雨了。","Jīntiān yòu xiàyǔ le.","今日もまた雨が降りました。"],
+      ["就","jiù","すぐに・まさに・〜こそ","副詞","副詞・接続・前置","我马上就到。","Wǒ mǎshàng jiù dào.","私はもうすぐ到着します。"],
+      ["才","cái","やっと・〜して初めて","副詞","副詞・接続・前置","他十点才起床。","Tā shí diǎn cái qǐchuáng.","彼は10時になってやっと起きました。"],
+      ["已经","yǐjīng","すでに・もう","副詞","副詞・接続・前置","我已经吃过饭了。","Wǒ yǐjīng chīguo fàn le.","私はすでにご飯を食べました。"],
+      ["正在","zhèngzài","今まさに〜している","副詞","副詞・接続・前置","我正在看书。","Wǒ zhèngzài kànshū.","私は今本を読んでいます。"],
+      ["总是","zǒngshì","いつも・常に","副詞","副詞・接続・前置","他总是很热情。","Tā zǒngshì hěn rèqíng.","彼はいつもとても親切です。"],
+      ["经常","jīngcháng","よく・しばしば","副詞","副詞・接続・前置","我经常听中国音乐。","Wǒ jīngcháng tīng Zhōngwén yīnyuè.","私はよく中国の音楽を聴きます。"],
+      ["有时候","yǒushíhou","時々・ある時は","副詞","副詞・接続・前置","周末我有时候去看电影。","Zhōumò wǒ yǒushíhou qù kàn diànyǐng.","週末は時々映画を観に行きます。"],
+      ["马上","mǎshàng","すぐに・ただちに","副詞","副詞・接続・前置","菜马上就好。","Cài mǎshàng jiù hǎo.","料理はすぐに出来上がります。"],
+      ["一起","yīqǐ","一緒に","副詞","副詞・接続・前置","我们一起学中文吧。","Wǒmen yīqǐ xué Zhōngwén ba.","一緒に中国語を学びましょう。"],
+      ["一定","yīdìng","必ず・きっと","副詞","副詞・接続・前置","我一定会去的。","Wǒ yīdìng huì qù de.","私は必ず行きます。"],
+      ["可能","kěnéng","たぶん・〜かもしれない","副詞","副詞・接続・前置","明天可能会下雪。","Míngtiān kěnéng huì xiàxuě.","明日は雪が降るかもしれません。"],
+      ["不","bù","〜ない・〜ではない","副詞","副詞・接続・前置","我不喝咖啡。","Wǒ bù hē kāfēi.","私はコーヒーを飲みません。"],
+      ["没","méi","〜しなかった・ない","副詞","副詞・接続・前置","我没去过上海。","Wǒ méi qùguo Shànghǎi.","私は上海に行ったことがありません。"],
+      ["别","bié","〜するな（禁止）","副詞","副詞・接続・前置","别客气！","Bié kèqi!","遠慮しないでください！"],
+      ["和","hé","〜と（並列）","接続詞","副詞・接続・前置","我和朋友去逛街。","Wǒ hé péngyou qù guàngjiē.","友達と街をぶらぶら買い物に行きます。"],
+      ["但是","dànshì","しかし・だが","接続詞","副詞・接続・前置","汉字有点难，但是很有意思。","Hànzì yǒudiǎn nán, dànshì hěn yǒuyìsi.","漢字は少し難しいですが、とても面白いです。"],
+      ["因为","yīnwèi","なぜなら〜だから","接続詞","副詞・接続・前置","因为喜欢中国，所以学中文。","Yīnwèi xǐhuān Zhōngguó, suǒyǐ xué Zhōngwén.","中国が好きなので、中国語を学んでいます。"],
+      ["所以","suǒyǐ","だから・それゆえ","接続詞","副詞・接続・前置","今天下雨，所以我没出门。","Jīntiān xiàyǔ, suǒyǐ wǒ méi chūmén.","今日は雨なので、外出しませんでした。"],
+      ["如果","rúguǒ","もし〜ならば","接続詞","副詞・接続・前置","如果你有时间，欢迎来玩。","Rúguǒ nǐ yǒu shíjiān, huānyíng lái wán.","もし時間があれば、ぜひ遊びに来てください。"],
+      ["从","cóng","〜から（起点）","前置詞","副詞・接続・前置","从这里到车站很近。","Cóng zhèlǐ dào chēzhàn hěn jìn.","ここから駅まではとても近いです。"],
+      ["到","dào","〜まで（到達点）","前置詞","副詞・接続・前置","我工作到六点。","Wǒ gōngzuò dào liù diǎn.","私は6時まで働きます。"],
+      ["给","gěi","〜に・〜のために","前置詞","副詞・接続・前置","我给你介绍一下。","Wǒ gěi nǐ jièshào yīxià.","あなたにご紹介しますね。"],
+      ["对","duì","〜に対して・正しい","前置詞","副詞・接続・前置","喝茶对身体很有好处。","Hē chá duì shēntǐ hěn yǒu hǎochù.","お茶を飲むことは体にとても良いです。"],
+      ["比","bǐ","〜と比べて（比較）","前置詞","副詞・接続・前置","今天比昨天暖和。","Jīntiān bǐ zuótiān nuǎnhuo.","今日は昨日より暖かいです。"],
+
+      // --- 10. 量詞・疑問詞・挨拶 (20語) ---
+      ["什么","shénme","何・どんな","疑問詞","量詞・疑問・挨拶","你想吃什么？","Nǐ xiǎng chī shénme?","何を食べたいですか？"],
+      ["谁","shéi","誰・どなた","疑問詞","量詞・疑問・挨拶","那位是谁？","Nà wèi shì shéi?","あの方はどなたですか？"],
+      ["哪里","nǎlǐ","どこ","疑問詞","量詞・疑問・挨拶","洗手间在哪里？","Xǐshǒujiān zài nǎlǐ?","お手洗いはどこですか？"],
+      ["哪","nǎ","どの・どれ","疑問詞","量詞・疑問・挨拶","你是哪国人？","Nǐ shì nǎ guó rén?","どこの国の方ですか？"],
+      ["几","jǐ","いくつ・何（10以下）","疑問詞","量詞・疑問・挨拶","你有几个孩子？","Nǐ yǒu jǐ gè háizi?","お子さんは何人いますか？"],
+      ["多少","duōshao","いくら・どれくらい","疑問詞","量詞・疑問・挨拶","这个多少钱？","Zhège duōshao qián?","これはいくらですか？"],
+      ["怎么","zěnme","どうやって・どのように","疑問詞","量詞・疑問・挨拶","这个汉字怎么读？","Zhège Hànzì zěnme dú?","この漢字はどう読みますか？"],
+      ["怎么样","zěnmeyàng","どうですか・いかがですか","疑問詞","量詞・疑問・挨拶","你觉得味道怎么样？","Nǐ juéde wèidào zěnmeyàng?","味はいかがですか？"],
+      ["为什么","wèishénme","なぜ・どうして","疑問詞","量詞・疑問・挨拶","你为什么学习中文？","Nǐ wèishénme xuéxí Zhōngwén?","なぜ中国語を勉強していますか？"],
+      ["个","gè","〜個・〜人（万能量詞）","量詞","量詞・疑問・挨拶","我有一个问题。","Wǒ yǒu yī gè wèntí.","質問が1つあります。"],
+      ["位","wèi","〜名様・〜方（敬称量詞）","量詞","量詞・疑問・挨拶","请问几位？","Qǐngwèn jǐ wèi?","何名様でしょうか？"],
+      ["本","běn","〜冊（本・ノート）","量詞","量詞・疑問・挨拶","我买了两本词典。","Wǒ mǎi le liǎng běn cídiǎn.","辞書を2冊買いました。"],
+      ["杯","bēi","〜杯（コップ・カップ）","量詞","量詞・疑問・挨拶","请给我一杯中国茶。","Qǐng gěi wǒ yī bēi Zhōngguó chá.","中国茶を1杯ください。"],
+      ["件","jiàn","〜着（服）・〜件（事柄）","量詞","量詞・疑問・挨拶","这件衣服多少钱？","Zhè jiàn yīfu duōshao qián?","この服はいくらですか？"],
+      ["张","zhāng","〜枚（紙・切符・机）","量詞","量詞・疑問・挨拶","请给我两张票。","Qǐng gěi wǒ liǎng zhāng piào.","チケットを2枚ください。"],
+      ["次","cì","〜回（回数）","量詞","量詞・疑問・挨拶","我去过三次中国。","Wǒ qùguo sān cì Zhōngguó.","中国に3回行ったことがあります。"],
+      ["你好","nǐ hǎo","こんにちは","挨拶","量詞・疑問・挨拶","你好！很高兴认识你。","Nǐ hǎo! Hěn gāoxìng rènshi nǐ.","こんにちは！お会いできて嬉しいです。"],
+      ["谢谢","xièxie","ありがとう","挨拶","量詞・疑問・挨拶","谢谢你的帮助！","Xièxie nǐ de bāngzhù!","助けてくれてありがとう！"],
+      ["对不起","duìbuqǐ","すみません・ごめんなさい","挨拶","量詞・疑問・挨拶","对不起，我来晚了。","Duìbuqǐ, wǒ lái wǎn le.","すみません、遅れてしまいました。"],
+      ["没关系","méi guānxi","大丈夫です・気にしないで","挨拶","量詞・疑問・挨拶","没关系，请坐吧。","Méi guānxi, qǐng zuò ba.","大丈夫ですよ、どうぞ座ってください。"]
+    ];
+
+    const VOCAB_DATA = RAW_VOCAB_500.map((item, idx) => ({
+      id: idx + 1,
+      zh: item[0],
+      py: item[1],
+      jp: item[2],
+      pos: item[3],
+      category: item[4],
+      exZh: item[5],
+      exPy: item[6],
+      exJp: item[7]
+    }));
+
+    // =========================================================================
+    // 4. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'zh_master_500_grammar_v1';
     let state = {
-      masteredIds: [],
+      activeTab: 'phrases',
+      masteredPhraseIds: [],
+      masteredWordIds: [],
       showPinyin: true,
-      expandAllGrammar: true,
-      activeCategory: 'all',
-      speakingId: null,
-      loopingId: null,
+      showChunks: true,
+      // Phrase filters
+      phraseCat: 'all',
+      // Grammar filters
+      grammarLevel: 'all',
+      // Vocab filters & modes
+      vocabMode: 'list', // 'list' | 'card'
+      vocabSearch: '',
+      vocabCat: 'all',
+      vocabStatus: 'all',
+      vocabPage: 1,
+      vocabPageSize: 30,
+      fcIndex: 0,
+      fcHideAnswer: false,
+      // Speech state
+      speakingKey: null,
+      loopingPhraseId: null,
       isAutoPlaying: false,
       autoPlayTimer: null,
-      recognizingId: null,
+      recognizingKey: null,
       recognitionResults: {}
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && Array.isArray(saved.masteredIds)) {
-        state.masteredIds = saved.masteredIds;
+      if (saved) {
+        if (Array.isArray(saved.masteredPhraseIds)) state.masteredPhraseIds = saved.masteredPhraseIds;
+        if (Array.isArray(saved.masteredWordIds)) state.masteredWordIds = saved.masteredWordIds;
       }
-    } catch (e) {
-      // Ignore storage errors
-    }
+    } catch (e) {}
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          masteredIds: state.masteredIds
+          masteredPhraseIds: state.masteredPhraseIds,
+          masteredWordIds: state.masteredWordIds
         }));
       } catch (e) {}
     }
 
     // =========================================================================
-    // 3. Toast Helper
+    // 5. TOAST & PROGRESS UI
     // =========================================================================
-    let toastTimeout;
+    let toastTimer;
     function showToast(msg) {
       const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-message');
-      msgEl.textContent = msg;
+      document.getElementById('toast-message').textContent = msg;
       toast.classList.remove('opacity-0');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('opacity-0');
-      }, 2600);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2600);
+    }
+
+    function updateProgressBadges() {
+      document.getElementById('word-progress-badge').textContent = `${state.masteredWordIds.length}/${VOCAB_DATA.length}`;
+      document.getElementById('phrase-progress-badge').textContent = `${state.masteredPhraseIds.length}/${PHRASES_DATA.length}`;
     }
 
     // =========================================================================
-    // 4. Speech Synthesis (Read-Aloud Engine)
+    // 6. SPEECH SYNTHESIS (TTS) & SPEECH RECOGNITION ENGINE
     // =========================================================================
     let zhVoice = null;
-
     function loadVoices() {
       if (!('speechSynthesis' in window)) return;
       const voices = window.speechSynthesis.getVoices();
-      // Prefer native zh-CN voices (Ting-Ting, Google 普通话, Microsoft Xiaoxiao, etc.)
       zhVoice =
         voices.find(v => v.lang === 'zh-CN' && (v.name.includes('Google') || v.name.includes('Xiaoxiao') || v.name.includes('Ting'))) ||
         voices.find(v => v.lang === 'zh-CN') ||
         voices.find(v => v.lang.startsWith('zh'));
     }
-
     if ('speechSynthesis' in window) {
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
     function stopAllSpeech() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       clearTimeout(state.autoPlayTimer);
-      state.speakingId = null;
-      state.loopingId = null;
+      state.speakingKey = null;
+      state.loopingPhraseId = null;
       if (state.isAutoPlaying) {
         state.isAutoPlaying = false;
-        updateAutoPlayUI();
+        updateAutoPlayLabels();
       }
-      updateCardSpeakingVisuals();
+      updateSpeakingHighlights();
     }
 
-    function speakPhrase(id, rate = 1.0, onEndCallback = null) {
+    function speakText(text, key, rate = 1.0, onEnd = null) {
       if (!('speechSynthesis' in window)) {
         showToast('お使いのブラウザは音声読み上げに対応していません');
         return;
       }
-
-      const phrase = PHRASES_DATA.find(p => p.id === id);
-      if (!phrase) return;
-
       window.speechSynthesis.cancel();
-      state.speakingId = id;
-      updateCardSpeakingVisuals();
+      state.speakingKey = key;
+      updateSpeakingHighlights();
 
-      // Strip quotation marks for clean TTS pronunciation
-      const cleanText = phrase.zh.replace(/[“”"]/g, '');
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'zh-CN';
-      if (zhVoice) utterance.voice = zhVoice;
-      utterance.rate = rate;
-      utterance.pitch = 1.0;
+      const cleanText = text.replace(/[“”"]/g, '');
+      const utt = new SpeechSynthesisUtterance(cleanText);
+      utt.lang = 'zh-CN';
+      if (zhVoice) utt.voice = zhVoice;
+      utt.rate = rate;
 
-      utterance.onend = () => {
-        if (state.loopingId === id) {
+      utt.onend = () => {
+        if (state.loopingPhraseId && key === `phrase-${state.loopingPhraseId}`) {
           state.autoPlayTimer = setTimeout(() => {
-            if (state.loopingId === id) {
-              speakPhrase(id, rate);
-            }
+            if (state.loopingPhraseId) speakText(text, key, rate);
           }, 900);
           return;
         }
-        state.speakingId = null;
-        updateCardSpeakingVisuals();
-        if (onEndCallback) onEndCallback();
+        state.speakingKey = null;
+        updateSpeakingHighlights();
+        if (onEnd) onEnd();
       };
 
-      utterance.onerror = () => {
-        state.speakingId = null;
-        state.loopingId = null;
-        updateCardSpeakingVisuals();
+      utt.onerror = () => {
+        state.speakingKey = null;
+        state.loopingPhraseId = null;
+        updateSpeakingHighlights();
       };
 
-      window.speechSynthesis.speak(utterance);
+      window.speechSynthesis.speak(utt);
     }
 
-    function toggleLoopPhrase(id) {
-      if (state.isAutoPlaying) stopAllSpeech();
-      if (state.loopingId === id) {
-        stopAllSpeech();
-        showToast('リピート音読を停止しました');
-      } else {
-        stopAllSpeech();
-        state.loopingId = id;
-        showToast('リピート音読を開始（もう一度押すと停止）');
-        speakPhrase(id, 0.95);
-      }
-    }
-
-    // =========================================================================
-    // 5. Continuous Read-Aloud / Shadowing Mode
-    // =========================================================================
-    function getFilteredPhrases() {
-      if (state.activeCategory === 'all') return PHRASES_DATA;
-      if (state.activeCategory === 'unmastered') {
-        return PHRASES_DATA.filter(p => !state.masteredIds.includes(p.id));
-      }
-      return PHRASES_DATA.filter(p => p.category === state.activeCategory);
-    }
-
-    function startContinuousReadAloud() {
-      const list = getFilteredPhrases();
-      if (list.length === 0) {
-        showToast('再生するフレーズがありません');
-        return;
-      }
-
-      stopAllSpeech();
-      state.isAutoPlaying = true;
-      updateAutoPlayUI();
-
-      const repeatCount = parseInt(document.getElementById('auto-repeat-select').value, 10);
-      const pauseMs = parseInt(document.getElementById('auto-pause-select').value, 10);
-
-      let index = 0;
-      let currentRepeat = 1;
-
-      function playNextStep() {
-        if (!state.isAutoPlaying) return;
-        if (index >= list.length) {
-          stopAllSpeech();
-          showToast('連続音読が完了しました！お疲れ様でした！');
-          return;
-        }
-
-        const item = list[index];
-        const cardEl = document.getElementById(`card-${item.id}`);
-        if (cardEl) {
-          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        document.getElementById('auto-status-text').textContent =
-          `再生中: (${item.id}) ${item.zh}  [${currentRepeat}/${repeatCount}回目]`;
-
-        speakPhrase(item.id, 0.95, () => {
-          if (!state.isAutoPlaying) return;
-          state.autoPlayTimer = setTimeout(() => {
-            if (!state.isAutoPlaying) return;
-            if (currentRepeat < repeatCount) {
-              currentRepeat++;
-            } else {
-              currentRepeat = 1;
-              index++;
-            }
-            playNextStep();
-          }, pauseMs);
-        });
-      }
-
-      playNextStep();
-    }
-
-    function updateAutoPlayUI() {
-      const btn = document.getElementById('auto-play-btn');
-      const label = document.getElementById('auto-play-label');
-      const badge = document.getElementById('auto-status-badge');
-      const statusText = document.getElementById('auto-status-text');
-
-      if (state.isAutoPlaying) {
-        btn.classList.remove('bg-vermilion-600', 'hover:bg-vermilion-700');
-        btn.classList.add('bg-slate-800', 'hover:bg-slate-900');
-        label.textContent = '停止する';
-        badge.classList.remove('hidden');
-      } else {
-        btn.classList.add('bg-vermilion-600', 'hover:bg-vermilion-700');
-        btn.classList.remove('bg-slate-800', 'hover:bg-slate-900');
-        label.textContent = '連続音読スタート';
-        badge.classList.add('hidden');
-        statusText.textContent = '表示中のフレーズを順番に読み上げます。ポーズの間に声に出して練習しましょう。';
-      }
-    }
-
-    // =========================================================================
-    // 6. Speech Recognition (Pronunciation Self-Check)
-    // =========================================================================
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    function startPronunciationCheck(id) {
-      if (!SpeechRecognition) {
-        showToast('このブラウザは音声認識（発音チェック）に対応していません');
-        return;
-      }
-
-      stopAllSpeech();
-
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'zh-CN';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      state.recognizingId = id;
-      renderPhrases();
-      showToast('マイクに向かって中国語で話してください...');
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        state.recognitionResults[id] = transcript;
-        state.recognizingId = null;
-        renderPhrases();
-      };
-
-      recognition.onerror = (event) => {
-        state.recognizingId = null;
-        renderPhrases();
-        if (event.error === 'not-allowed') {
-          showToast('マイクの使用が許可されていません');
+    function updateSpeakingHighlights() {
+      document.querySelectorAll('[data-speak-card]').forEach(el => {
+        const k = el.getAttribute('data-speak-card');
+        if (state.speakingKey === k) {
+          el.classList.add('ring-2', 'ring-vermilion-500', 'border-vermilion-300');
         } else {
-          showToast('音声を聞き取れませんでした。もう一度お試しください');
-        }
-      };
-
-      recognition.onend = () => {
-        if (state.recognizingId === id) {
-          state.recognizingId = null;
-          renderPhrases();
-        }
-      };
-
-      try {
-        recognition.start();
-      } catch (e) {
-        state.recognizingId = null;
-        renderPhrases();
-      }
-    }
-
-    // =========================================================================
-    // 7. Rendering & Interactions
-    // =========================================================================
-    function updateProgressUI() {
-      const count = state.masteredIds.length;
-      const total = PHRASES_DATA.length;
-      document.getElementById('progress-text').textContent = `${count} / ${total}`;
-      document.getElementById('progress-bar').style.width = `${Math.round((count / total) * 100)}%`;
-    }
-
-    function updateCardSpeakingVisuals() {
-      document.querySelectorAll('[data-phrase-card]').forEach(card => {
-        const id = parseInt(card.getAttribute('data-phrase-card'), 10);
-        const playBtn = card.querySelector('.btn-play-normal');
-        const loopBtn = card.querySelector('.btn-loop');
-
-        if (state.speakingId === id) {
-          card.classList.add('ring-2', 'ring-vermilion-500', 'border-vermilion-300');
-          if (playBtn) playBtn.classList.add('speaking-indicator');
-        } else {
-          card.classList.remove('ring-2', 'ring-vermilion-500', 'border-vermilion-300');
-          if (playBtn) playBtn.classList.remove('speaking-indicator');
-        }
-
-        if (loopBtn) {
-          if (state.loopingId === id) {
-            loopBtn.classList.add('bg-vermilion-600', 'text-white', 'border-vermilion-600');
-            loopBtn.classList.remove('bg-white', 'text-stone-600', 'border-stone-200');
-          } else {
-            loopBtn.classList.remove('bg-vermilion-600', 'text-white', 'border-vermilion-600');
-            loopBtn.classList.add('bg-white', 'text-stone-600', 'border-stone-200');
-          }
+          el.classList.remove('ring-2', 'ring-vermilion-500', 'border-vermilion-300');
         }
       });
     }
 
-    function toggleMastered(id) {
-      const idx = state.masteredIds.indexOf(id);
-      if (idx === -1) {
-        state.masteredIds.push(id);
-        showToast(`(${id}) を音読達成にチェックしました！`);
+    function updateAutoPlayLabels() {
+      const pBtn = document.getElementById('phrase-auto-btn');
+      const pLbl = document.getElementById('phrase-auto-label');
+      const pBadge = document.getElementById('phrase-auto-badge');
+      const vBtn = document.getElementById('vocab-auto-btn');
+      const vLbl = document.getElementById('vocab-auto-label');
+
+      if (state.isAutoPlaying && state.activeTab === 'phrases') {
+        pBtn.classList.replace('bg-vermilion-600', 'bg-slate-800');
+        pLbl.textContent = '■ 停止する';
+        pBadge.classList.remove('hidden');
       } else {
-        state.masteredIds.splice(idx, 1);
+        pBtn.classList.replace('bg-slate-800', 'bg-vermilion-600');
+        pLbl.textContent = '▶ 連続音読スタート';
+        pBadge.classList.add('hidden');
+        document.getElementById('phrase-auto-status').textContent = '表示中のフレーズを順番に読み上げます。ポーズの間に声に出して練習しましょう。';
+      }
+
+      if (state.isAutoPlaying && state.activeTab === 'vocab') {
+        vBtn.classList.replace('bg-vermilion-600', 'bg-slate-800');
+        vLbl.textContent = '■ 連続音読を停止';
+      } else {
+        vBtn.classList.replace('bg-slate-800', 'bg-vermilion-600');
+        vLbl.textContent = '▶ 表示中の単語を連続音読';
+      }
+    }
+
+    // Speech Recognition Check
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function checkPronunciation(key, onCompleteRender) {
+      if (!SpeechRecognition) {
+        showToast('このブラウザは音声認識に対応していません');
+        return;
+      }
+      stopAllSpeech();
+      const rec = new SpeechRecognition();
+      rec.lang = 'zh-CN';
+      rec.interimResults = false;
+      state.recognizingKey = key;
+      onCompleteRender();
+      showToast('マイクに向かって中国語で話してください...');
+
+      rec.onresult = (e) => {
+        state.recognitionResults[key] = e.results[0][0].transcript;
+        state.recognizingKey = null;
+        onCompleteRender();
+      };
+      rec.onerror = () => {
+        state.recognizingKey = null;
+        onCompleteRender();
+        showToast('音声を聞き取れませんでした。もう一度お試しください');
+      };
+      rec.onend = () => {
+        if (state.recognizingKey === key) {
+          state.recognizingKey = null;
+          onCompleteRender();
+        }
+      };
+      try { rec.start(); } catch (e) { state.recognizingKey = null; }
+    }
+
+    // =========================================================================
+    // 7. TAB 1: PHRASES RENDERING & CONTINUOUS PLAY
+    // =========================================================================
+    function getFilteredPhrases() {
+      if (state.phraseCat === 'all') return PHRASES_DATA;
+      if (state.phraseCat === 'unmastered') {
+        return PHRASES_DATA.filter(p => !state.masteredPhraseIds.includes(p.id));
+      }
+      return PHRASES_DATA.filter(p => p.category === state.phraseCat);
+    }
+
+    function toggleMasteredPhrase(id) {
+      const idx = state.masteredPhraseIds.indexOf(id);
+      if (idx === -1) {
+        state.masteredPhraseIds.push(id);
+        showToast(`フレーズ (${id}) を習得済みにしました！`);
+      } else {
+        state.masteredPhraseIds.splice(idx, 1);
       }
       saveState();
-      updateProgressUI();
+      updateProgressBadges();
       renderPhrases();
+    }
+
+    function toggleLoopPhrase(id) {
+      if (state.loopingPhraseId === id) {
+        stopAllSpeech();
+        showToast('リピートを停止しました');
+      } else {
+        stopAllSpeech();
+        state.loopingPhraseId = id;
+        const p = PHRASES_DATA.find(x => x.id === id);
+        if (p) {
+          showToast('リピート音読を開始');
+          speakText(p.zh, `phrase-${id}`, 0.95);
+        }
+      }
+    }
+
+    function startPhraseContinuousPlay() {
+      const list = getFilteredPhrases();
+      if (!list.length) return showToast('再生するフレーズがありません');
+      stopAllSpeech();
+      state.isAutoPlaying = true;
+      updateAutoPlayLabels();
+
+      const repeatCount = parseInt(document.getElementById('phrase-repeat-select').value, 10);
+      const pauseMs = parseInt(document.getElementById('phrase-pause-select').value, 10);
+      let idx = 0, rep = 1;
+
+      function step() {
+        if (!state.isAutoPlaying) return;
+        if (idx >= list.length) {
+          stopAllSpeech();
+          showToast('フレーズの連続音読が完了しました！');
+          return;
+        }
+        const item = list[idx];
+        const el = document.getElementById(`phrase-card-${item.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('phrase-auto-status').textContent = `再生中: (${item.id}) ${item.zh} [${rep}/${repeatCount}回目]`;
+
+        speakText(item.zh, `phrase-${item.id}`, 0.95, () => {
+          if (!state.isAutoPlaying) return;
+          state.autoPlayTimer = setTimeout(() => {
+            if (!state.isAutoPlaying) return;
+            if (rep < repeatCount) rep++;
+            else { rep = 1; idx++; }
+            step();
+          }, pauseMs);
+        });
+      }
+      step();
     }
 
     function renderPhrases() {
       const container = document.getElementById('phrases-container');
       const list = getFilteredPhrases();
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white border border-stone-200 rounded-2xl p-10 text-center">
-            <p class="text-stone-600 font-medium">該当するフレーズがありません。</p>
-            <p class="text-xs text-stone-400 mt-1">すべてのフレーズを音読達成しました！</p>
-          </div>
-        `;
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl p-8 text-center text-sm text-stone-500">該当するフレーズがありません。</div>`;
         return;
       }
 
       container.innerHTML = list.map(item => {
-        const isMastered = state.masteredIds.includes(item.id);
-        const isRecognizing = state.recognizingId === item.id;
-        const recognizedText = state.recognitionResults[item.id];
+        const isMastered = state.masteredPhraseIds.includes(item.id);
+        const key = `phrase-${item.id}`;
+        const isRec = state.recognizingKey === key;
+        const recResult = state.recognitionResults[key];
 
-        // Front-to-back chunk blocks HTML
-        const chunksHtml = item.chunks.map((chunk, i) => `
+        const chunksHtml = item.chunks.map((c, i) => `
           <div class="flex items-center">
-            <div class="px-2.5 py-1.5 rounded-xl border ${chunk.isSlot ? 'bg-amber-50/90 border-amber-300' : 'bg-stone-50 border-stone-200/90'} flex flex-col items-center text-center min-w-[3.4rem]">
-              <span class="chinese-text text-base sm:text-lg font-bold ${chunk.isSlot ? 'text-amber-900' : 'text-ink'} leading-snug">${chunk.zh}</span>
-              ${state.showPinyin ? `<span class="text-[11px] font-medium ${chunk.isSlot ? 'text-amber-700' : 'text-vermilion-600'} leading-tight mt-0.5">${chunk.py}</span>` : ''}
-              <span class="text-[11px] text-stone-600 border-t border-stone-200/80 pt-1 mt-1 w-full leading-tight">${chunk.mean}</span>
+            <div class="px-2.5 py-1.5 rounded-xl border ${c.isSlot ? 'bg-amber-50 border-amber-300' : 'bg-stone-50 border-stone-200'} flex flex-col items-center text-center min-w-[3.2rem]">
+              <span class="chinese-text text-base font-bold ${c.isSlot ? 'text-amber-900' : 'text-ink'}">${c.zh}</span>
+              ${state.showPinyin ? `<span class="text-[11px] font-medium ${c.isSlot ? 'text-amber-700' : 'text-vermilion-600'} mt-0.5">${c.py}</span>` : ''}
+              <span class="text-[11px] text-stone-600 border-t border-stone-200/80 pt-1 mt-1 w-full">${c.mean}</span>
             </div>
-            ${i < item.chunks.length - 1 ? `<span class="text-stone-300 mx-1 text-xs font-bold select-none">→</span>` : ''}
+            ${i < item.chunks.length - 1 ? `<span class="text-stone-300 mx-1 text-xs font-bold">→</span>` : ''}
           </div>
         `).join('');
 
         return `
-          <article id="card-${item.id}" data-phrase-card="${item.id}" class="bg-white border ${isMastered ? 'border-emerald-300/80 bg-emerald-50/10' : 'border-stone-200'} rounded-2xl p-4 sm:p-5 shadow-sm transition-all">
-            <!-- Top Row: Number, Japanese Meaning, Slot Badge, Mastered Check -->
+          <article id="phrase-card-${item.id}" data-speak-card="${key}" class="bg-white border ${isMastered ? 'border-emerald-300 bg-emerald-50/10' : 'border-stone-200'} rounded-2xl p-4 sm:p-5 shadow-sm transition-all">
             <div class="flex items-start justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-bold ${isMastered ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-700'}">
-                  (${item.id})
-                </span>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${isMastered ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-700'}">(${item.id})</span>
                 <h3 class="text-base sm:text-lg font-bold text-ink">${item.jp}</h3>
                 ${item.slotNote ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-800 border border-amber-200">${item.slotNote}</span>` : ''}
               </div>
-
-              <button onclick="toggleMastered(${item.id})" class="shrink-0 px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${isMastered ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-stone-500 border-stone-200 hover:bg-stone-50'}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
-                <span>${isMastered ? '音読済' : '達成チェック'}</span>
+              <button onclick="toggleMasteredPhrase(${item.id})" class="shrink-0 px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition cursor-pointer ${isMastered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-stone-500 border-stone-200 hover:bg-stone-50'}">
+                <span>${isMastered ? '✓ 音読済' : '達成チェック'}</span>
               </button>
             </div>
 
-            <!-- Main Chinese Sentence + Audio Controls -->
-            <div class="mt-3.5 pt-3.5 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="mt-3 pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p class="chinese-text text-2xl sm:text-3xl font-bold text-ink tracking-wide leading-snug">
-                  ${item.zh}
-                </p>
-                ${state.showPinyin ? `<p class="text-sm sm:text-base font-medium text-vermilion-600 mt-1">${item.pinyin}</p>` : ''}
+                <p class="chinese-text text-2xl sm:text-3xl font-bold text-ink tracking-wide">${item.zh}</p>
+                ${state.showPinyin ? `<p class="text-sm font-medium text-vermilion-600 mt-1">${item.pinyin}</p>` : ''}
               </div>
-
-              <!-- Audio Buttons -->
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button onclick="speakPhrase(${item.id}, 1.0)" class="btn-play-normal relative px-3.5 py-2.5 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition cursor-pointer" title="通常スピードで再生">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z"/></svg>
-                  <span>音読再生</span>
-                </button>
-
-                <button onclick="speakPhrase(${item.id}, 0.65)" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer" title="ゆっくり再生（声調確認用）">
-                  <span>🐢 0.65x</span>
-                </button>
-
-                <button onclick="toggleLoopPhrase(${item.id})" class="btn-loop px-3 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-600 border border-stone-200 text-xs font-semibold flex items-center gap-1 transition cursor-pointer" title="このフレーズを繰り返し再生">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                  <span>リピート</span>
-                </button>
-
-                <button onclick="startPronunciationCheck(${item.id})" class="px-3 py-2.5 rounded-xl ${isRecognizing ? 'bg-rose-600 text-white animate-pulse' : 'bg-white hover:bg-stone-50 text-stone-600 border border-stone-200'} text-xs font-semibold flex items-center gap-1 transition cursor-pointer" title="マイクで発音チェック">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-                  <span>${isRecognizing ? '聞き取り中...' : '発音チェック'}</span>
-                </button>
+                <button onclick="speakText('${item.zh.replace(/'/g, "\\'")}', '${key}', 1.0)" class="px-3.5 py-2 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold shadow-xs cursor-pointer">🔊 音読再生</button>
+                <button onclick="speakText('${item.zh.replace(/'/g, "\\'")}', '${key}', 0.65)" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer">🐢 0.65x</button>
+                <button onclick="toggleLoopPhrase(${item.id})" class="px-3 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-600 border border-stone-200 text-xs font-semibold cursor-pointer">🔁 リピート</button>
+                <button onclick="checkPronunciation('${key}', renderPhrases)" class="px-3 py-2 rounded-xl ${isRec ? 'bg-rose-600 text-white animate-pulse' : 'bg-white hover:bg-stone-50 text-stone-600 border border-stone-200'} text-xs font-semibold cursor-pointer">🎤 ${isRec ? '聞き取り中' : '発音チェック'}</button>
               </div>
             </div>
 
-            ${recognizedText ? `
-              <div class="mt-3 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs flex items-center justify-between gap-2">
-                <div>
-                  <span class="font-bold text-sky-800">認識結果: </span>
-                  <span class="chinese-text text-sm font-bold text-ink">${recognizedText}</span>
-                </div>
-                <span class="text-[11px] text-sky-600">お手本と見比べてみましょう</span>
-              </div>
-            ` : ''}
+            ${recResult ? `<div class="mt-2.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">認識結果: <strong class="chinese-text text-sm">${recResult}</strong></div>` : ''}
 
-            <!-- Front-to-Back Word Order Chunks (前から意味を取る) -->
-            <div class="mt-4">
-              <div class="flex items-center gap-1.5 mb-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">前から意味を取る語順チャンク</span>
-                ${item.slotNote ? `<span class="text-[10px] text-amber-700">（※黄色枠は入れ替え可能パーツ）</span>` : ''}
+            ${state.showChunks ? `
+              <div class="mt-4">
+                <p class="text-[11px] font-bold text-stone-400 mb-1.5">前から意味を取る語順チャンク</p>
+                <div class="flex flex-wrap items-center gap-y-2">${chunksHtml}</div>
               </div>
-              <div class="flex flex-wrap items-center gap-y-2">
-                ${chunksHtml}
-              </div>
-            </div>
-
-            <!-- Grammar Explanation Accordion -->
-            <details class="mt-4 group bg-stone-50/90 border border-stone-200/80 rounded-xl" ${state.expandAllGrammar ? 'open' : ''}>
-              <summary class="px-3.5 py-2.5 text-xs font-bold text-stone-700 cursor-pointer select-none flex items-center justify-between list-none">
-                <span class="flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-vermilion-500"></span>
-                  文法・語順の解説
-                </span>
-                <svg class="w-4 h-4 text-stone-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-              </summary>
-              <div class="px-3.5 pb-3 pt-1 text-xs sm:text-sm text-stone-700 leading-relaxed border-t border-stone-200/60">
+              <div class="mt-3.5 p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 text-xs sm:text-sm text-stone-700 leading-relaxed">
+                <span class="font-bold text-vermilion-700 block mb-1">💡 文法・語順の解説</span>
                 ${item.grammar}
               </div>
-            </details>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB 2: CORE GRAMMAR RENDERING
+    // =========================================================================
+    function renderGrammar() {
+      const container = document.getElementById('grammar-container');
+      const list = state.grammarLevel === 'all'
+        ? GRAMMAR_DATA
+        : GRAMMAR_DATA.filter(g => g.level === state.grammarLevel);
+
+      container.innerHTML = list.map(g => {
+        const examplesHtml = g.examples.map((ex, eIdx) => {
+          const exKey = `gram-${g.step}-${eIdx}`;
+          const chunksHtml = ex.chunks.map((c, cIdx) => `
+            <div class="flex items-center">
+              <div class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 flex flex-col items-center text-center">
+                <span class="chinese-text text-sm sm:text-base font-bold text-ink">${c.zh}</span>
+                ${state.showPinyin ? `<span class="text-[10px] font-medium text-vermilion-600">${c.py}</span>` : ''}
+                <span class="text-[10px] text-stone-500 border-t border-stone-100 pt-0.5 mt-0.5">${c.mean}</span>
+              </div>
+              ${cIdx < ex.chunks.length - 1 ? `<span class="text-stone-300 mx-1 text-xs">→</span>` : ''}
+            </div>
+          `).join('');
+
+          return `
+            <div data-speak-card="${exKey}" class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/90 space-y-2.5 transition-all">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p class="chinese-text text-lg sm:text-xl font-bold text-ink">${ex.zh}</p>
+                  ${state.showPinyin ? `<p class="text-xs sm:text-sm font-medium text-vermilion-600">${ex.py}</p>` : ''}
+                  <p class="text-xs sm:text-sm text-stone-600 mt-0.5">${ex.jp}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="speakText('${ex.zh.replace(/'/g, "\\'")}', '${exKey}', 1.0)" class="px-3 py-1.5 rounded-lg bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold cursor-pointer">🔊 音読</button>
+                  <button onclick="speakText('${ex.zh.replace(/'/g, "\\'")}', '${exKey}', 0.65)" class="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 text-stone-700 text-xs font-semibold cursor-pointer">🐢 0.65x</button>
+                </div>
+              </div>
+              ${state.showChunks ? `<div class="flex flex-wrap items-center gap-y-1.5 pt-1">${chunksHtml}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white border border-stone-200 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-vermilion-600 text-white text-xs font-bold">STEP ${g.step}</span>
+              <h3 class="text-base sm:text-lg font-bold text-ink">${g.title}</h3>
+            </div>
+
+            <!-- Formula Box -->
+            <div class="px-4 py-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm font-bold text-amber-950">
+              語順パターン： <span class="chinese-text">${g.formula}</span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${g.summary}</p>
+
+            <div class="space-y-3">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">例文と語順チャンク（音読練習）</p>
+              ${examplesHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. TAB 3: 500 ESSENTIAL VOCABULARY RENDERING & FLASHCARDS
+    // =========================================================================
+    function getFilteredVocab() {
+      const q = state.vocabSearch.trim().toLowerCase();
+      return VOCAB_DATA.filter(w => {
+        if (state.vocabCat !== 'all' && w.category !== state.vocabCat) return false;
+        const isMastered = state.masteredWordIds.includes(w.id);
+        if (state.vocabStatus === 'mastered' && !isMastered) return false;
+        if (state.vocabStatus === 'unmastered' && isMastered) return false;
+        if (q) {
+          const match =
+            w.zh.toLowerCase().includes(q) ||
+            w.py.toLowerCase().includes(q) ||
+            w.jp.toLowerCase().includes(q) ||
+            w.exZh.toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+    }
+
+    function toggleMasteredWord(id) {
+      const idx = state.masteredWordIds.indexOf(id);
+      if (idx === -1) {
+        state.masteredWordIds.push(id);
+      } else {
+        state.masteredWordIds.splice(idx, 1);
+      }
+      saveState();
+      updateProgressBadges();
+      renderVocab();
+      renderFlashcard();
+    }
+
+    function startVocabContinuousPlay() {
+      const allFiltered = getFilteredVocab();
+      const startIdx = (state.vocabPage - 1) * state.vocabPageSize;
+      const pageList = allFiltered.slice(startIdx, startIdx + state.vocabPageSize);
+
+      if (!pageList.length) return showToast('再生する単語がありません');
+      stopAllSpeech();
+      state.isAutoPlaying = true;
+      updateAutoPlayLabels();
+
+      let idx = 0;
+      function step() {
+        if (!state.isAutoPlaying) return;
+        if (idx >= pageList.length) {
+          stopAllSpeech();
+          showToast('このページの単語連続音読が完了しました！');
+          return;
+        }
+        const w = pageList[idx];
+        const el = document.getElementById(`word-card-${w.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Read word first, then example sentence
+        speakText(w.zh, `word-${w.id}`, 0.95, () => {
+          if (!state.isAutoPlaying) return;
+          state.autoPlayTimer = setTimeout(() => {
+            if (!state.isAutoPlaying) return;
+            speakText(w.exZh, `word-${w.id}`, 0.95, () => {
+              if (!state.isAutoPlaying) return;
+              state.autoPlayTimer = setTimeout(() => {
+                idx++;
+                step();
+              }, 1400);
+            });
+          }, 600);
+        });
+      }
+      step();
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredVocab();
+      if (!list.length) {
+        document.getElementById('fc-zh').textContent = '該当なし';
+        document.getElementById('fc-py').textContent = '';
+        document.getElementById('fc-jp').textContent = 'フィルター条件を変更してください';
+        return;
+      }
+      if (state.fcIndex >= list.length) state.fcIndex = 0;
+      if (state.fcIndex < 0) state.fcIndex = list.length - 1;
+
+      const w = list[state.fcIndex];
+      const isMastered = state.masteredWordIds.includes(w.id);
+
+      document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${list.length} (No.${w.id})`;
+      document.getElementById('fc-category').textContent = w.category;
+      document.getElementById('fc-zh').textContent = w.zh;
+      document.getElementById('fc-py').textContent = state.showPinyin ? w.py : '（ピンイン非表示中）';
+      document.getElementById('fc-jp').textContent = w.jp;
+      document.getElementById('fc-pos').textContent = w.pos;
+      document.getElementById('fc-ex-zh').textContent = w.exZh;
+      document.getElementById('fc-ex-py').textContent = w.exPy;
+      document.getElementById('fc-ex-jp').textContent = w.exJp;
+
+      const ansBox = document.getElementById('fc-answer-box');
+      if (state.fcHideAnswer) {
+        ansBox.classList.add('opacity-0', 'pointer-events-none');
+      } else {
+        ansBox.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      const mBtn = document.getElementById('fc-master-btn');
+      if (isMastered) {
+        mBtn.classList.add('bg-emerald-600', 'text-white');
+        mBtn.classList.remove('text-emerald-700');
+        mBtn.textContent = '✓ 習得済み';
+      } else {
+        mBtn.classList.remove('bg-emerald-600', 'text-white');
+        mBtn.classList.add('text-emerald-700');
+        mBtn.textContent = '✓ 習得チェック';
+      }
+    }
+
+    function renderVocab() {
+      const list = getFilteredVocab();
+      const total = list.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.vocabPageSize));
+      if (state.vocabPage > totalPages) state.vocabPage = totalPages;
+
+      document.getElementById('vocab-result-count').textContent = `${total} 語ヒット（全500語中）`;
+
+      const start = (state.vocabPage - 1) * state.vocabPageSize;
+      const pageItems = list.slice(start, start + state.vocabPageSize);
+      const container = document.getElementById('vocab-container');
+
+      if (!pageItems.length) {
+        container.innerHTML = `<div class="col-span-full bg-white border border-stone-200 rounded-2xl p-8 text-center text-sm text-stone-500">一致する単語が見つかりませんでした。</div>`;
+        document.getElementById('vocab-pagination').innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = pageItems.map(w => {
+        const isMastered = state.masteredWordIds.includes(w.id);
+        const key = `word-${w.id}`;
+        const isRec = state.recognizingKey === key;
+        const recResult = state.recognitionResults[key];
+
+        return `
+          <article id="word-card-${w.id}" data-speak-card="${key}" class="bg-white border ${isMastered ? 'border-emerald-300 bg-emerald-50/10' : 'border-stone-200'} rounded-2xl p-4 shadow-xs flex flex-col justify-between gap-3 transition-all">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-baseline gap-2.5 flex-wrap">
+                  <span class="text-[11px] font-bold text-stone-400">#${w.id}</span>
+                  <span class="chinese-text text-2xl sm:text-3xl font-bold text-ink">${w.zh}</span>
+                  ${state.showPinyin ? `<span class="text-sm font-semibold text-vermilion-600">${w.py}</span>` : ''}
+                </div>
+                <button onclick="toggleMasteredWord(${w.id})" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition ${isMastered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-stone-500 border-stone-200 hover:bg-stone-50'}">
+                  ${isMastered ? '✓ 習得済' : '覚えた'}
+                </button>
+              </div>
+
+              <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                <p class="text-sm sm:text-base font-bold text-stone-800">${w.jp}</p>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-600 font-medium">${w.pos}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/70">${w.category}</span>
+              </div>
+            </div>
+
+            <!-- Word Audio Controls -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button onclick="speakText('${w.zh.replace(/'/g, "\\'")}', '${key}', 1.0)" class="px-2.5 py-1.5 rounded-lg bg-vermilion-600 hover:bg-vermilion-700 text-white text-xs font-bold cursor-pointer">🔊 単語</button>
+              <button onclick="speakText('${w.zh.replace(/'/g, "\\'")}', '${key}', 0.65)" class="px-2 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer">🐢 0.65x</button>
+              <button onclick="checkPronunciation('${key}', renderVocab)" class="px-2.5 py-1.5 rounded-lg ${isRec ? 'bg-rose-600 text-white animate-pulse' : 'bg-white border border-stone-200 hover:bg-stone-50 text-stone-600'} text-xs font-semibold cursor-pointer">🎤 発音</button>
+            </div>
+
+            ${recResult ? `<div class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-xs text-sky-900">認識: <strong class="chinese-text">${recResult}</strong></div>` : ''}
+
+            <!-- Contextual Example Sentence -->
+            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-2">
+              <div>
+                <p class="chinese-text text-sm sm:text-base font-bold text-ink">${w.exZh}</p>
+                ${state.showPinyin ? `<p class="text-[11px] text-vermilion-600 font-medium">${w.exPy}</p>` : ''}
+                <p class="text-xs text-stone-600 mt-0.5">${w.exJp}</p>
+              </div>
+              <button onclick="speakText('${w.exZh.replace(/'/g, "\\'")}', '${key}', 0.95)" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 text-stone-700 text-xs font-bold cursor-pointer" title="例文を音読">
+                ▶ 例文
+              </button>
+            </div>
           </article>
         `;
       }).join('');
 
-      updateCardSpeakingVisuals();
+      // Pagination buttons
+      const pagEl = document.getElementById('vocab-pagination');
+      if (totalPages <= 1) {
+        pagEl.innerHTML = '';
+      } else {
+        let btns = '';
+        for (let p = 1; p <= totalPages; p++) {
+          const active = p === state.vocabPage;
+          btns += `<button onclick="goToVocabPage(${p})" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${active ? 'bg-ink text-white' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100'}">${p}</button>`;
+        }
+        pagEl.innerHTML = btns;
+      }
+    }
+
+    function goToVocabPage(p) {
+      stopAllSpeech();
+      state.vocabPage = p;
+      renderVocab();
+      document.getElementById('tab-vocab').scrollIntoView({ behavior: 'smooth' });
     }
 
     // =========================================================================
-    // 8. Event Listeners & Init
+    // 10. EVENT LISTENERS & INITIALIZATION
     // =========================================================================
-    document.querySelectorAll('.cat-btn').forEach(btn => {
+    // Main Tabs
+    document.querySelectorAll('.main-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         stopAllSpeech();
-        document.querySelectorAll('.cat-btn').forEach(b => {
+        const target = btn.getAttribute('data-tab');
+        state.activeTab = target;
+
+        document.querySelectorAll('.main-tab-btn').forEach(b => {
+          b.classList.remove('active', 'border-vermilion-600', 'text-vermilion-600', 'font-bold');
+          b.classList.add('border-transparent', 'text-stone-500', 'font-medium');
+        });
+        btn.classList.add('active', 'border-vermilion-600', 'text-vermilion-600', 'font-bold');
+        btn.classList.remove('border-transparent', 'text-stone-500', 'font-medium');
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
+
+        if (target === 'phrases') renderPhrases();
+        if (target === 'grammar') renderGrammar();
+        if (target === 'vocab') {
+          renderVocab();
+          renderFlashcard();
+        }
+      });
+    });
+
+    // Global Toggles (Pinyin & Chunks)
+    document.getElementById('toggle-pinyin-btn').addEventListener('click', () => {
+      state.showPinyin = !state.showPinyin;
+      document.getElementById('pinyin-dot').classList.toggle('bg-emerald-500', state.showPinyin);
+      document.getElementById('pinyin-dot').classList.toggle('bg-stone-300', !state.showPinyin);
+      renderPhrases();
+      renderGrammar();
+      renderVocab();
+      renderFlashcard();
+    });
+
+    document.getElementById('toggle-chunks-btn').addEventListener('click', () => {
+      state.showChunks = !state.showChunks;
+      document.getElementById('chunks-dot').classList.toggle('bg-emerald-500', state.showChunks);
+      document.getElementById('chunks-dot').classList.toggle('bg-stone-300', !state.showChunks);
+      renderPhrases();
+      renderGrammar();
+    });
+
+    // Phrase Category Buttons
+    document.querySelectorAll('.phrase-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopAllSpeech();
+        document.querySelectorAll('.phrase-cat-btn').forEach(b => {
           b.classList.remove('active', 'bg-ink', 'text-white');
           b.classList.add('bg-white', 'text-stone-600', 'border', 'border-stone-200');
         });
         btn.classList.add('active', 'bg-ink', 'text-white');
         btn.classList.remove('bg-white', 'text-stone-600', 'border', 'border-stone-200');
-        state.activeCategory = btn.getAttribute('data-cat');
+        state.phraseCat = btn.getAttribute('data-cat');
         renderPhrases();
       });
     });
 
-    document.getElementById('toggle-pinyin-btn').addEventListener('click', () => {
-      state.showPinyin = !state.showPinyin;
-      const dot = document.getElementById('pinyin-dot');
-      dot.classList.toggle('bg-emerald-500', state.showPinyin);
-      dot.classList.toggle('bg-stone-300', !state.showPinyin);
-      renderPhrases();
+    document.getElementById('phrase-auto-btn').addEventListener('click', () => {
+      if (state.isAutoPlaying) stopAllSpeech();
+      else startPhraseContinuousPlay();
     });
 
-    document.getElementById('toggle-grammar-btn').addEventListener('click', () => {
-      state.expandAllGrammar = !state.expandAllGrammar;
-      renderPhrases();
-    });
-
-    document.getElementById('auto-play-btn').addEventListener('click', () => {
-      if (state.isAutoPlaying) {
+    // Grammar Level Filters
+    document.querySelectorAll('.gram-lvl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
         stopAllSpeech();
-      } else {
-        startContinuousReadAloud();
-      }
+        document.querySelectorAll('.gram-lvl-btn').forEach(b => {
+          b.classList.remove('active', 'bg-ink', 'text-white');
+          b.classList.add('bg-stone-100', 'text-stone-700');
+        });
+        btn.classList.add('active', 'bg-ink', 'text-white');
+        btn.classList.remove('bg-stone-100', 'text-stone-700');
+        state.grammarLevel = btn.getAttribute('data-level');
+        renderGrammar();
+      });
     });
 
-    document.getElementById('reset-progress-btn').addEventListener('click', () => {
-      state.masteredIds = [];
+    // Vocab Filters & Mode Switch
+    document.getElementById('vocab-search-input').addEventListener('input', (e) => {
+      state.vocabSearch = e.target.value;
+      state.vocabPage = 1;
+      state.fcIndex = 0;
+      renderVocab();
+      renderFlashcard();
+    });
+
+    document.getElementById('vocab-category-select').addEventListener('change', (e) => {
+      stopAllSpeech();
+      state.vocabCat = e.target.value;
+      state.vocabPage = 1;
+      state.fcIndex = 0;
+      renderVocab();
+      renderFlashcard();
+    });
+
+    document.getElementById('vocab-status-select').addEventListener('change', (e) => {
+      stopAllSpeech();
+      state.vocabStatus = e.target.value;
+      state.vocabPage = 1;
+      state.fcIndex = 0;
+      renderVocab();
+      renderFlashcard();
+    });
+
+    document.getElementById('vocab-mode-list-btn').addEventListener('click', () => {
+      state.vocabMode = 'list';
+      document.getElementById('vocab-mode-list-btn').classList.replace('bg-stone-100', 'bg-ink');
+      document.getElementById('vocab-mode-list-btn').classList.replace('text-stone-700', 'text-white');
+      document.getElementById('vocab-mode-card-btn').classList.replace('bg-ink', 'bg-stone-100');
+      document.getElementById('vocab-mode-card-btn').classList.replace('text-white', 'text-stone-700');
+      document.getElementById('vocab-list-panel').classList.remove('hidden');
+      document.getElementById('vocab-flashcard-panel').classList.add('hidden');
+    });
+
+    document.getElementById('vocab-mode-card-btn').addEventListener('click', () => {
+      state.vocabMode = 'card';
+      document.getElementById('vocab-mode-card-btn').classList.replace('bg-stone-100', 'bg-ink');
+      document.getElementById('vocab-mode-card-btn').classList.replace('text-stone-700', 'text-white');
+      document.getElementById('vocab-mode-list-btn').classList.replace('bg-ink', 'bg-stone-100');
+      document.getElementById('vocab-mode-list-btn').classList.replace('text-white', 'text-stone-700');
+      document.getElementById('vocab-list-panel').classList.add('hidden');
+      document.getElementById('vocab-flashcard-panel').classList.remove('hidden');
+      renderFlashcard();
+    });
+
+    document.getElementById('vocab-auto-btn').addEventListener('click', () => {
+      if (state.isAutoPlaying) stopAllSpeech();
+      else startVocabContinuousPlay();
+    });
+
+    // Flashcard Controls
+    document.getElementById('fc-toggle-meaning-btn').addEventListener('click', () => {
+      state.fcHideAnswer = !state.fcHideAnswer;
+      renderFlashcard();
+    });
+    document.getElementById('fc-card-body').addEventListener('click', () => {
+      state.fcHideAnswer = !state.fcHideAnswer;
+      renderFlashcard();
+    });
+    document.getElementById('fc-prev-btn').addEventListener('click', () => {
+      state.fcIndex--;
+      renderFlashcard();
+    });
+    document.getElementById('fc-next-btn').addEventListener('click', () => {
+      state.fcIndex++;
+      renderFlashcard();
+    });
+    document.getElementById('fc-speak-word-btn').addEventListener('click', () => {
+      const list = getFilteredVocab();
+      if (list[state.fcIndex]) speakText(list[state.fcIndex].zh, 'fc-word', 0.95);
+    });
+    document.getElementById('fc-speak-ex-btn').addEventListener('click', () => {
+      const list = getFilteredVocab();
+      if (list[state.fcIndex]) speakText(list[state.fcIndex].exZh, 'fc-ex', 0.95);
+    });
+    document.getElementById('fc-master-btn').addEventListener('click', () => {
+      const list = getFilteredVocab();
+      if (list[state.fcIndex]) toggleMasteredWord(list[state.fcIndex].id);
+    });
+
+    // Reset Progress
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      stopAllSpeech();
+      state.masteredPhraseIds = [];
+      state.masteredWordIds = [];
       saveState();
-      updateProgressUI();
+      updateProgressBadges();
       renderPhrases();
-      showToast('学習記録をリセットしました');
+      renderVocab();
+      renderFlashcard();
+      showToast('すべての学習記録をリセットしました');
     });
 
-    // Initial render
-    updateProgressUI();
+    // Initial Render
+    updateProgressBadges();
     renderPhrases();
   </script>
 </body>
